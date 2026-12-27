@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import StudentRegistration from '../Registration/StudentRegistration.jsx';
+import { DASHBOARD_SUMMARY_MOCK } from '../../services/mockData.js';
 import './Dashboard.css';
 
 const NAV_ITEMS = [
@@ -15,25 +17,22 @@ const BOTTOM_NAV_ITEMS = [
   { id: 'help', label: 'Help', icon: 'help' },
 ];
 
-const ATTENDANCE_DATA = [
-  { day: 'Sun', pct: 85, color: 'var(--color-deep-bronze)' },
-  { day: 'Mon', pct: 80, color: 'var(--color-burnt-amber)' },
-  { day: 'Tue', pct: 83, color: 'var(--color-deep-bronze)' },
-  { day: 'Wed', pct: 76, color: 'var(--color-burnt-amber)' },
-  { day: 'Thu', pct: 79, color: 'var(--color-oxidized-gold)' },
+const ATTENDANCE_COLORS = [
+  'var(--color-deep-bronze)',
+  'var(--color-burnt-amber)',
+  'var(--color-deep-bronze)',
+  'var(--color-burnt-amber)',
+  'var(--color-oxidized-gold)',
 ];
 
-const EXPENSES_DATA = [
-  { category: 'Salaries', pct: '60%', amount: '$9,000' },
-  { category: 'Utilities', pct: '20%', amount: '$3,000' },
-  { category: 'Miscellaneous', pct: '20%', amount: '$3,000' },
-];
+const GROUP_COLORS = {
+  Science: 'var(--color-deep-bronze)',
+  Commerce: 'var(--color-celadon-green)',
+  Arts: 'var(--color-burnt-amber)',
+};
 
-const TOP_TEACHERS = [
-  { name: 'Mr. Wilson', rating: '4.9' },
-  { name: 'Mr. Abdullah', rating: '4.7' },
-  { name: 'Fatema Begum', rating: '4.6' },
-];
+const formatNumber = (n) => Number(n || 0).toLocaleString();
+const formatCurrency = (n) => `$${Number(n || 0).toLocaleString()}`;
 
 function NavIcon({ name }) {
   const props = {
@@ -128,9 +127,17 @@ function NavIcon({ name }) {
   }
 }
 
-function Dashboard({ onLogout, adminEmail }) {
+function Dashboard({ onLogout, adminEmail, data = DASHBOARD_SUMMARY_MOCK }) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [search, setSearch] = useState('');
+
+  const {
+    kpis,
+    studentOverview,
+    paymentsOverview,
+    profitOverview,
+    teachersOverview,
+  } = data;
 
   const allItems = [...NAV_ITEMS, ...BOTTOM_NAV_ITEMS];
   const currentTitle =
@@ -236,23 +243,23 @@ function Dashboard({ onLogout, adminEmail }) {
               <section className="dash-kpi-grid">
                 <div className="dash-kpi-card kpi-celadon">
                   <span className="dash-kpi-label">Total Students</span>
-                  <strong className="dash-kpi-value">5,690</strong>
-                  <span className="dash-kpi-meta">↑ 10% this month</span>
+                  <strong className="dash-kpi-value">{formatNumber(kpis.totalStudents.value)}</strong>
+                  <span className="dash-kpi-meta">{kpis.totalStudents.change}</span>
                 </div>
                 <div className="dash-kpi-card kpi-blush">
                   <span className="dash-kpi-label">Total Teachers</span>
-                  <strong className="dash-kpi-value">200</strong>
-                  <span className="dash-kpi-meta">↑ 5 new hires</span>
+                  <strong className="dash-kpi-value">{formatNumber(kpis.totalTeachers.value)}</strong>
+                  <span className="dash-kpi-meta">{kpis.totalTeachers.change}</span>
                 </div>
                 <div className="dash-kpi-card kpi-gold">
                   <span className="dash-kpi-label">Monthly Revenue</span>
-                  <strong className="dash-kpi-value">$45,000</strong>
-                  <span className="dash-kpi-meta">↑ $5,000 from last month</span>
+                  <strong className="dash-kpi-value">{formatCurrency(kpis.monthlyRevenue.value)}</strong>
+                  <span className="dash-kpi-meta">{kpis.monthlyRevenue.change}</span>
                 </div>
                 <div className="dash-kpi-card kpi-celadon">
                   <span className="dash-kpi-label">Net Profit</span>
-                  <strong className="dash-kpi-value">$15,000</strong>
-                  <span className="dash-kpi-meta">↑ $500 this month</span>
+                  <strong className="dash-kpi-value">{formatCurrency(kpis.netProfit.value)}</strong>
+                  <span className="dash-kpi-meta">{kpis.netProfit.change}</span>
                 </div>
               </section>
 
@@ -267,27 +274,30 @@ function Dashboard({ onLogout, adminEmail }) {
                         <span className="dash-chip">Week ▾</span>
                       </div>
                       <div className="dash-hbar-list">
-                        {ATTENDANCE_DATA.map((row) => (
+                        {studentOverview.attendanceByDay.map((row, idx) => (
                           <div key={row.day} className="dash-hbar-row">
                             <span className="dash-hbar-day">{row.day}</span>
                             <div className="dash-hbar-track">
                               <div
                                 className="dash-hbar-fill"
-                                style={{ width: `${row.pct}%`, backgroundColor: row.color }}
+                                style={{
+                                  width: `${row.percentage}%`,
+                                  backgroundColor: ATTENDANCE_COLORS[idx % ATTENDANCE_COLORS.length],
+                                }}
                               />
                             </div>
-                            <span className="dash-hbar-val">{row.pct}%</span>
+                            <span className="dash-hbar-val">{row.percentage}%</span>
                           </div>
                         ))}
                       </div>
                       <div className="dash-stat-lines">
                         <div>
                           <span>Total Male Students</span>
-                          <strong>3,040</strong>
+                          <strong>{formatNumber(studentOverview.totalMaleStudents)}</strong>
                         </div>
                         <div>
                           <span>Total Female Students</span>
-                          <strong>2,650</strong>
+                          <strong>{formatNumber(studentOverview.totalFemaleStudents)}</strong>
                         </div>
                       </div>
                     </div>
@@ -298,21 +308,16 @@ function Dashboard({ onLogout, adminEmail }) {
                         <div className="dash-donut-hole" />
                       </div>
                       <div className="dash-legend">
-                        <div>
-                          <span className="dot" style={{ background: 'var(--color-deep-bronze)' }} />
-                          <span>Science</span>
-                          <strong>3,000</strong>
-                        </div>
-                        <div>
-                          <span className="dot" style={{ background: 'var(--color-celadon-green)' }} />
-                          <span>Commerce</span>
-                          <strong>1,440</strong>
-                        </div>
-                        <div>
-                          <span className="dot" style={{ background: 'var(--color-burnt-amber)' }} />
-                          <span>Arts</span>
-                          <strong>1,250</strong>
-                        </div>
+                        {studentOverview.studentsByGroup.map((g) => (
+                          <div key={g.group}>
+                            <span
+                              className="dot"
+                              style={{ background: GROUP_COLORS[g.group] || 'var(--color-oxidized-gold)' }}
+                            />
+                            <span>{g.group}</span>
+                            <strong>{formatNumber(g.count)}</strong>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -332,27 +337,32 @@ function Dashboard({ onLogout, adminEmail }) {
                   <div className="dash-stat-lines">
                     <div>
                       <span>Pending Payments</span>
-                      <strong>$7,000</strong>
+                      <strong>{formatCurrency(paymentsOverview.pendingPayments)}</strong>
                     </div>
                     <div>
                       <span>Amount Collected this Month</span>
-                      <strong>$45,000</strong>
+                      <strong>{formatCurrency(paymentsOverview.amountCollectedThisMonth)}</strong>
                     </div>
                   </div>
 
                   <div className="dash-ring-wrap">
                     <span className="dash-subpanel-title">Payment Status</span>
-                    <div className="dash-ring">
+                    <div
+                      className="dash-ring"
+                      style={{
+                        background: `conic-gradient(var(--color-burnt-amber) 0% ${paymentsOverview.paymentStatus.paidPercentage}%, rgba(241, 227, 217, 0.9) ${paymentsOverview.paymentStatus.paidPercentage}% 100%)`,
+                      }}
+                    >
                       <div className="dash-ring-hole" />
                     </div>
                     <div className="dash-ring-legend">
                       <span>
                         <i className="dot" style={{ background: 'var(--color-burnt-amber)' }} />
-                        Paid: 70%
+                        Paid: {paymentsOverview.paymentStatus.paidPercentage}%
                       </span>
                       <span>
                         <i className="dot" style={{ background: 'var(--color-misty-blush)' }} />
-                        Unpaid: 30%
+                        Unpaid: {paymentsOverview.paymentStatus.unpaidPercentage}%
                       </span>
                     </div>
                   </div>
@@ -376,7 +386,7 @@ function Dashboard({ onLogout, adminEmail }) {
                   <div className="dash-stat-lines" style={{ marginBottom: '0.75rem' }}>
                     <div>
                       <span>Profit this Month</span>
-                      <strong>$45,000</strong>
+                      <strong>{formatCurrency(profitOverview.profitThisMonth)}</strong>
                     </div>
                   </div>
                   <span className="dash-subpanel-title" style={{ display: 'block', textAlign: 'center', marginBottom: '0.6rem' }}>
@@ -391,11 +401,11 @@ function Dashboard({ onLogout, adminEmail }) {
                       </tr>
                     </thead>
                     <tbody>
-                      {EXPENSES_DATA.map((row) => (
+                      {profitOverview.expensesThisMonth.map((row) => (
                         <tr key={row.category}>
                           <td>{row.category}</td>
-                          <td>{row.pct}</td>
-                          <td>{row.amount}</td>
+                          <td>{row.percentage}%</td>
+                          <td>{formatCurrency(row.amount)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -418,22 +428,22 @@ function Dashboard({ onLogout, adminEmail }) {
                       <div className="dash-stat-lines" style={{ marginBottom: '1rem' }}>
                         <div>
                           <span>Total Teachers</span>
-                          <strong>200</strong>
+                          <strong>{formatNumber(teachersOverview.totalTeachers)}</strong>
                         </div>
                         <div>
                           <span>Salary Distributed</span>
-                          <strong>$14,000</strong>
+                          <strong>{formatCurrency(teachersOverview.salaryDistributed)}</strong>
                         </div>
                         <div>
                           <span>Recently Hired</span>
-                          <strong>5</strong>
+                          <strong>{teachersOverview.recentlyHired}</strong>
                         </div>
                       </div>
 
                       <span className="dash-subpanel-title">Top Teachers</span>
                       <div className="dash-teacher-list">
-                        {TOP_TEACHERS.map((t) => (
-                          <div key={t.name} className="dash-teacher-row">
+                        {teachersOverview.topTeachers.map((t) => (
+                          <div key={t.id || t.name} className="dash-teacher-row">
                             <span>{t.name}</span>
                             <span className="dash-rating">★ {t.rating}</span>
                           </div>
@@ -445,18 +455,28 @@ function Dashboard({ onLogout, adminEmail }) {
                       <span className="dash-subpanel-title">Salary Statistics</span>
                       <div className="dash-vbars">
                         <div className="dash-vbar-col">
-                          <span className="dash-vbar-val">35%</span>
+                          <span className="dash-vbar-val">
+                            {teachersOverview.salaryStatistics.unpaidPercentage}%
+                          </span>
                           <div
                             className="dash-vbar"
-                            style={{ height: '38%', background: 'var(--color-celadon-green)' }}
+                            style={{
+                              height: `${teachersOverview.salaryStatistics.unpaidPercentage}%`,
+                              background: 'var(--color-celadon-green)',
+                            }}
                           />
                           <span className="dash-vbar-label">Unpaid</span>
                         </div>
                         <div className="dash-vbar-col">
-                          <span className="dash-vbar-val">85%</span>
+                          <span className="dash-vbar-val">
+                            {teachersOverview.salaryStatistics.paidPercentage}%
+                          </span>
                           <div
                             className="dash-vbar"
-                            style={{ height: '85%', background: 'var(--color-deep-bronze)' }}
+                            style={{
+                              height: `${teachersOverview.salaryStatistics.paidPercentage}%`,
+                              background: 'var(--color-deep-bronze)',
+                            }}
                           />
                           <span className="dash-vbar-label">Paid</span>
                         </div>
@@ -471,6 +491,8 @@ function Dashboard({ onLogout, adminEmail }) {
                 </div>
               </section>
             </>
+          ) : activeTab === 'registration' ? (
+            <StudentRegistration />
           ) : (
             <section className="dash-card dash-placeholder">
               <h2 className="dash-card-title">{currentTitle}</h2>
