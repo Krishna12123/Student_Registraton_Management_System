@@ -1,3 +1,17 @@
+:root {
+  --color-sunrise-gold: #E6C9A8;
+  --color-burnt-amber: #C88C5D;
+  --color-celadon-green: #A8DADC;
+  --color-misty-blush: #F1E3D9;
+  --color-oxidized-gold: #8E7C68;
+  --color-deep-bronze: #4A3F35;
+  --color-body-umber: #5D5041;
+  --color-canvas-ivory: #FAF8F4;
+
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Lato', sans-serif;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -5,5 +19,9 @@
 }
 
 body {
-  font-family: sans-serif;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  color: var(--color-body-umber);
+  background-color: var(--color-canvas-ivory);
+  -webkit-font-smoothing: antialiased;
 }
