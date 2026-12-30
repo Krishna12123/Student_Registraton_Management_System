@@ -3,3 +3,9 @@ node_modules/
 .env
 .env.*
 !.env.example
+dist/
+**/dist/
+audit-report.json
+*.backup
+server/resetAdminPassword.js
+/controllers/

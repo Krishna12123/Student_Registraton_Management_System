@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+﻿import React, { useState, useEffect } from 'react';
+import API_BASE_URL from '../../services/api.js';
 import StudentRegistration from '../Registration/StudentRegistration.jsx';
-import { DASHBOARD_SUMMARY_MOCK } from '../../services/mockData.js';
+
 import './Dashboard.css';
 
 const NAV_ITEMS = [
@@ -127,17 +128,55 @@ function NavIcon({ name }) {
   }
 }
 
-function Dashboard({ onLogout, adminEmail, data = DASHBOARD_SUMMARY_MOCK }) {
+function Dashboard({ onLogout, adminEmail, token }) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [search, setSearch] = useState('');
+  const [dashboardData, setDashboardData] = useState(null);
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState('');
 
-  const {
-    kpis,
-    studentOverview,
-    paymentsOverview,
-    profitOverview,
-    teachersOverview,
-  } = data;
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        setDashboardLoading(true);
+        setDashboardError('');
+
+        const response = await fetch(`${API_BASE_URL}/dashboard/summary`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || 'Dashboard data could not be loaded');
+        }
+
+        setDashboardData(result.data);
+      } catch (error) {
+        setDashboardError(error.message || 'Unable to connect to server');
+      } finally {
+        setDashboardLoading(false);
+      }
+    };
+
+    if (token) {
+      fetchDashboard();
+    } else {
+      setDashboardError('Login token is missing. Please login again.');
+      setDashboardLoading(false);
+    }
+  }, [token]);
+
+  const studentOverview = dashboardData?.studentOverview || {
+    totalStudents: 0,
+    totalMaleStudents: 0,
+    totalFemaleStudents: 0,
+    totalOtherStudents: 0,
+    studentsByGroup: [],
+    recentAdmissions: [],
+  };
 
   const allItems = [...NAV_ITEMS, ...BOTTOM_NAV_ITEMS];
   const currentTitle =
@@ -241,27 +280,32 @@ function Dashboard({ onLogout, adminEmail, data = DASHBOARD_SUMMARY_MOCK }) {
             <>
               {/* Row 1: KPI Cards */}
               <section className="dash-kpi-grid">
-                <div className="dash-kpi-card kpi-celadon">
-                  <span className="dash-kpi-label">Total Students</span>
-                  <strong className="dash-kpi-value">{formatNumber(kpis.totalStudents.value)}</strong>
-                  <span className="dash-kpi-meta">{kpis.totalStudents.change}</span>
-                </div>
-                <div className="dash-kpi-card kpi-blush">
-                  <span className="dash-kpi-label">Total Teachers</span>
-                  <strong className="dash-kpi-value">{formatNumber(kpis.totalTeachers.value)}</strong>
-                  <span className="dash-kpi-meta">{kpis.totalTeachers.change}</span>
-                </div>
-                <div className="dash-kpi-card kpi-gold">
-                  <span className="dash-kpi-label">Monthly Revenue</span>
-                  <strong className="dash-kpi-value">{formatCurrency(kpis.monthlyRevenue.value)}</strong>
-                  <span className="dash-kpi-meta">{kpis.monthlyRevenue.change}</span>
-                </div>
-                <div className="dash-kpi-card kpi-celadon">
-                  <span className="dash-kpi-label">Net Profit</span>
-                  <strong className="dash-kpi-value">{formatCurrency(kpis.netProfit.value)}</strong>
-                  <span className="dash-kpi-meta">{kpis.netProfit.change}</span>
-                </div>
-              </section>
+  <div className="dash-kpi-card kpi-celadon">
+    <span className="dash-kpi-label">Total Students</span>
+    <strong className="dash-kpi-value">
+      {dashboardLoading ? 'Loading...' : formatNumber(studentOverview.totalStudents)}
+    </strong>
+    <span className="dash-kpi-meta">Live student records</span>
+  </div>
+
+  <div className="dash-kpi-card kpi-blush">
+    <span className="dash-kpi-label">Total Teachers</span>
+    <strong className="dash-kpi-value">—</strong>
+    <span className="dash-kpi-meta">Teacher module pending</span>
+  </div>
+
+  <div className="dash-kpi-card kpi-gold">
+    <span className="dash-kpi-label">Monthly Revenue</span>
+    <strong className="dash-kpi-value">—</strong>
+    <span className="dash-kpi-meta">Fees module pending</span>
+  </div>
+
+  <div className="dash-kpi-card kpi-celadon">
+    <span className="dash-kpi-label">Net Profit</span>
+    <strong className="dash-kpi-value">—</strong>
+    <span className="dash-kpi-meta">Expenses module pending</span>
+  </div>
+</section>
 
               {/* Row 2: Student Overview & Payments Overview */}
               <section className="dash-grid-mid">
@@ -269,28 +313,11 @@ function Dashboard({ onLogout, adminEmail, data = DASHBOARD_SUMMARY_MOCK }) {
                   <h2 className="dash-card-title">Student Overview</h2>
                   <div className="dash-student-split">
                     <div className="dash-subpanel">
-                      <div className="dash-subpanel-head">
-                        <span>Percentage of Attendance</span>
-                        <span className="dash-chip">Week ▾</span>
-                      </div>
-                      <div className="dash-hbar-list">
-                        {studentOverview.attendanceByDay.map((row, idx) => (
-                          <div key={row.day} className="dash-hbar-row">
-                            <span className="dash-hbar-day">{row.day}</span>
-                            <div className="dash-hbar-track">
-                              <div
-                                className="dash-hbar-fill"
-                                style={{
-                                  width: `${row.percentage}%`,
-                                  backgroundColor: ATTENDANCE_COLORS[idx % ATTENDANCE_COLORS.length],
-                                }}
-                              />
-                            </div>
-                            <span className="dash-hbar-val">{row.percentage}%</span>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="dash-stat-lines">
+  <div className="dash-subpanel-head">
+    <span>Student Statistics</span>
+    <span className="dash-chip">Live Data</span>
+  </div>
+  <div className="dash-stat-lines">
                         <div>
                           <span>Total Male Students</span>
                           <strong>{formatNumber(studentOverview.totalMaleStudents)}</strong>
@@ -333,163 +360,80 @@ function Dashboard({ onLogout, adminEmail, data = DASHBOARD_SUMMARY_MOCK }) {
                 </div>
 
                 <div className="dash-card">
-                  <h2 className="dash-card-title">Payments Overview</h2>
-                  <div className="dash-stat-lines">
-                    <div>
-                      <span>Pending Payments</span>
-                      <strong>{formatCurrency(paymentsOverview.pendingPayments)}</strong>
-                    </div>
-                    <div>
-                      <span>Amount Collected this Month</span>
-                      <strong>{formatCurrency(paymentsOverview.amountCollectedThisMonth)}</strong>
-                    </div>
-                  </div>
-
-                  <div className="dash-ring-wrap">
-                    <span className="dash-subpanel-title">Payment Status</span>
-                    <div
-                      className="dash-ring"
-                      style={{
-                        background: `conic-gradient(var(--color-burnt-amber) 0% ${paymentsOverview.paymentStatus.paidPercentage}%, rgba(241, 227, 217, 0.9) ${paymentsOverview.paymentStatus.paidPercentage}% 100%)`,
-                      }}
-                    >
-                      <div className="dash-ring-hole" />
-                    </div>
-                    <div className="dash-ring-legend">
-                      <span>
-                        <i className="dot" style={{ background: 'var(--color-burnt-amber)' }} />
-                        Paid: {paymentsOverview.paymentStatus.paidPercentage}%
-                      </span>
-                      <span>
-                        <i className="dot" style={{ background: 'var(--color-misty-blush)' }} />
-                        Unpaid: {paymentsOverview.paymentStatus.unpaidPercentage}%
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="dash-card-footer">
-                    <button
-                      type="button"
-                      className="dash-btn-primary"
-                      onClick={() => setActiveTab('fees')}
-                    >
-                      Payment Details
-                    </button>
-                  </div>
-                </div>
-              </section>
+  <h2 className="dash-card-title">Payments Overview</h2>
+  <div className="dash-stat-lines">
+    <div>
+      <span>Payment Records</span>
+      <strong>—</strong>
+    </div>
+    <div>
+      <span>Fees Collection</span>
+      <strong>Not available</strong>
+    </div>
+  </div>
+  <p className="dash-kpi-meta">
+    Live payment statistics will appear after the Fees module is connected.
+  </p>
+  <div className="dash-card-footer">
+    <button
+      type="button"
+      className="dash-btn-primary"
+      onClick={() => setActiveTab('fees')}
+    >
+      Payment Details
+    </button>
+  </div>
+</div>
+</section>
 
               {/* Row 3: Profit Overview & Teachers Overview */}
               <section className="dash-grid-bottom">
                 <div className="dash-card">
-                  <h2 className="dash-card-title">Profit Overview</h2>
-                  <div className="dash-stat-lines" style={{ marginBottom: '0.75rem' }}>
-                    <div>
-                      <span>Profit this Month</span>
-                      <strong>{formatCurrency(profitOverview.profitThisMonth)}</strong>
-                    </div>
-                  </div>
-                  <span className="dash-subpanel-title" style={{ display: 'block', textAlign: 'center', marginBottom: '0.6rem' }}>
-                    Expenses This Month
-                  </span>
-                  <table className="dash-table">
-                    <thead>
-                      <tr>
-                        <th>Categories</th>
-                        <th>Percentage</th>
-                        <th>Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {profitOverview.expensesThisMonth.map((row) => (
-                        <tr key={row.category}>
-                          <td>{row.category}</td>
-                          <td>{row.percentage}%</td>
-                          <td>{formatCurrency(row.amount)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <div className="dash-card-footer">
-                    <button
-                      type="button"
-                      className="dash-btn-primary"
-                      onClick={() => setActiveTab('reports')}
-                    >
-                      Financial Reports
-                    </button>
-                  </div>
-                </div>
-
-                <div className="dash-card">
-                  <h2 className="dash-card-title">Teachers Overview</h2>
-                  <div className="dash-student-split">
-                    <div>
-                      <div className="dash-stat-lines" style={{ marginBottom: '1rem' }}>
-                        <div>
-                          <span>Total Teachers</span>
-                          <strong>{formatNumber(teachersOverview.totalTeachers)}</strong>
-                        </div>
-                        <div>
-                          <span>Salary Distributed</span>
-                          <strong>{formatCurrency(teachersOverview.salaryDistributed)}</strong>
-                        </div>
-                        <div>
-                          <span>Recently Hired</span>
-                          <strong>{teachersOverview.recentlyHired}</strong>
-                        </div>
-                      </div>
-
-                      <span className="dash-subpanel-title">Top Teachers</span>
-                      <div className="dash-teacher-list">
-                        {teachersOverview.topTeachers.map((t) => (
-                          <div key={t.id || t.name} className="dash-teacher-row">
-                            <span>{t.name}</span>
-                            <span className="dash-rating">★ {t.rating}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="dash-subpanel dash-center">
-                      <span className="dash-subpanel-title">Salary Statistics</span>
-                      <div className="dash-vbars">
-                        <div className="dash-vbar-col">
-                          <span className="dash-vbar-val">
-                            {teachersOverview.salaryStatistics.unpaidPercentage}%
-                          </span>
-                          <div
-                            className="dash-vbar"
-                            style={{
-                              height: `${teachersOverview.salaryStatistics.unpaidPercentage}%`,
-                              background: 'var(--color-celadon-green)',
-                            }}
-                          />
-                          <span className="dash-vbar-label">Unpaid</span>
-                        </div>
-                        <div className="dash-vbar-col">
-                          <span className="dash-vbar-val">
-                            {teachersOverview.salaryStatistics.paidPercentage}%
-                          </span>
-                          <div
-                            className="dash-vbar"
-                            style={{
-                              height: `${teachersOverview.salaryStatistics.paidPercentage}%`,
-                              background: 'var(--color-deep-bronze)',
-                            }}
-                          />
-                          <span className="dash-vbar-label">Paid</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="dash-card-footer">
-                    <button type="button" className="dash-btn-outline">
-                      Teacher Management
-                    </button>
-                  </div>
-                </div>
-              </section>
+  <h2 className="dash-card-title">Profit Overview</h2>
+  <div className="dash-stat-lines">
+    <div>
+      <span>Profit This Month</span>
+      <strong>Not available</strong>
+    </div>
+    <div>
+      <span>Expenses This Month</span>
+      <strong>Not available</strong>
+    </div>
+  </div>
+  <p className="dash-kpi-meta">
+    Financial reports will appear after Fees and Expenses modules are connected.
+  </p>
+  <div className="dash-card-footer">
+    <button
+      type="button"
+      className="dash-btn-primary"
+      onClick={() => setActiveTab('reports')}
+    >
+      Financial Reports
+    </button>
+  </div>
+</div>
+<div className="dash-card">
+  <h2 className="dash-card-title">Teachers Overview</h2>
+  <div className="dash-stat-lines">
+    <div>
+      <span>Total Teachers</span>
+      <strong>Not available</strong>
+    </div>
+    <div>
+      <span>Teacher Records</span>
+      <strong>Teacher module pending</strong>
+    </div>
+  </div>
+  <p className="dash-kpi-meta">
+    Teacher details and salary statistics will appear after the Teacher module is connected.
+  </p>
+  <div className="dash-card-footer">
+    <button type="button" className="dash-btn-outline">
+      Teacher Management
+    </button>
+  </div>
+</div></section>
             </>
           ) : activeTab === 'registration' ? (
             <StudentRegistration />
@@ -515,3 +459,12 @@ function Dashboard({ onLogout, adminEmail, data = DASHBOARD_SUMMARY_MOCK }) {
 }
 
 export default Dashboard;
+
+
+
+
+
+
+
+
+
