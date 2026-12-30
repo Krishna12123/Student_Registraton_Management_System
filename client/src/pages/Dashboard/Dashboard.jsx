@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
 import StudentRegistration from '../Registration/StudentRegistration.jsx';
+import Students from '../Students/Students.jsx';
+import Fees from '../Fees/Fees.jsx';
+import Receipts from '../Receipts/Receipts.jsx';
+import Reports from '../Reports/Reports.jsx';
+import Settings from '../Settings/Settings.jsx';
 import { DASHBOARD_SUMMARY_MOCK } from '../../services/mockData.js';
 import './Dashboard.css';
 
@@ -32,7 +37,7 @@ const GROUP_COLORS = {
 };
 
 const formatNumber = (n) => Number(n || 0).toLocaleString();
-const formatCurrency = (n) => `$${Number(n || 0).toLocaleString()}`;
+const formatCurrency = (n) => `₹${Number(n || 0).toLocaleString()}`;
 
 function NavIcon({ name }) {
   const props = {
@@ -493,6 +498,16 @@ function Dashboard({ onLogout, adminEmail, data = DASHBOARD_SUMMARY_MOCK }) {
             </>
           ) : activeTab === 'registration' ? (
             <StudentRegistration />
+          ) : activeTab === 'students' ? (
+            <Students />
+          ) : activeTab === 'fees' ? (
+            <Fees />
+          ) : activeTab === 'receipt' ? (
+            <Receipts />
+          ) : activeTab === 'reports' ? (
+            <Reports />
+          ) : activeTab === 'settings' ? (
+            <Settings adminEmail={adminEmail} onLogout={onLogout} />
           ) : (
             <section className="dash-card dash-placeholder">
               <h2 className="dash-card-title">{currentTitle}</h2>

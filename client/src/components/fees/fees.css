@@ -1,0 +1,247 @@
+/* Fees Management Module — Kaya Mantra Editorial Aesthetic */
+
+.fee-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.fee-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.fee-title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--color-deep-bronze);
+  letter-spacing: 0.02em;
+}
+
+.fee-subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--color-oxidized-gold);
+  margin-top: 0.2rem;
+}
+
+/* Sub-tab navigation */
+.fee-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fee-tab {
+  padding: 0.52rem 1.15rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(142, 124, 104, 0.35);
+  background: rgba(250, 248, 244, 0.85);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-body-umber);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.fee-tab:hover {
+  border-color: var(--color-burnt-amber);
+  color: var(--color-deep-bronze);
+}
+
+.fee-tab.active {
+  background: var(--color-burnt-amber);
+  border-color: var(--color-burnt-amber);
+  color: #ffffff;
+}
+
+/* KPI Grid — 6 cards (3x2 on desktop) */
+.fee-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.fee-stat-card {
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid rgba(142, 124, 104, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  box-shadow: 0 6px 18px rgba(74, 63, 53, 0.04);
+}
+
+.fee-stat-celadon {
+  background: linear-gradient(135deg, rgba(168, 218, 220, 0.36), rgba(250, 248, 244, 0.94));
+}
+
+.fee-stat-gold {
+  background: linear-gradient(135deg, rgba(230, 201, 168, 0.42), rgba(250, 248, 244, 0.94));
+}
+
+.fee-stat-blush {
+  background: linear-gradient(135deg, rgba(241, 227, 217, 0.85), rgba(250, 248, 244, 0.94));
+}
+
+.fee-stat-ivory {
+  background: rgba(250, 248, 244, 0.94);
+}
+
+.fee-stat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-oxidized-gold);
+}
+
+.fee-stat-value {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 500;
+  color: var(--color-deep-bronze);
+}
+
+/* Status badges */
+.fee-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.7rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.fee-badge-paid {
+  background: rgba(168, 218, 220, 0.5);
+  color: var(--color-deep-bronze);
+}
+
+.fee-badge-pending {
+  background: rgba(230, 201, 168, 0.55);
+  color: var(--color-deep-bronze);
+}
+
+.fee-badge-overdue {
+  background: rgba(241, 227, 217, 0.95);
+  color: #7c2d1f;
+  border: 1px solid rgba(139, 58, 43, 0.35);
+}
+
+.fee-badge-partial {
+  background: rgba(230, 201, 168, 0.35);
+  color: var(--color-oxidized-gold);
+}
+
+/* Course structure cards */
+.fee-struct-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.fee-struct-card {
+  border: 1px solid rgba(142, 124, 104, 0.24);
+  border-radius: 12px;
+  padding: 1.2rem 1.3rem;
+  background: rgba(255, 255, 255, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.fee-struct-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.fee-struct-name {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--color-deep-bronze);
+}
+
+.fee-struct-total {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--color-burnt-amber);
+}
+
+.fee-struct-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.fee-struct-meta span {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-oxidized-gold);
+}
+
+.fee-struct-meta strong {
+  color: var(--color-deep-bronze);
+}
+
+/* Due date category pills */
+.fee-due-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.fee-due-card {
+  border: 1px solid rgba(142, 124, 104, 0.22);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.fee-due-card.overdue {
+  border-color: rgba(139, 58, 43, 0.35);
+  background: rgba(241, 227, 217, 0.55);
+}
+
+.fee-due-heading {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--color-deep-bronze);
+  margin-bottom: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .fee-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .fee-struct-grid,
+  .fee-due-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .fee-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

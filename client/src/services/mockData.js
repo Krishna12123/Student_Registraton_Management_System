@@ -17,12 +17,12 @@ export const DASHBOARD_SUMMARY_MOCK = {
     monthlyRevenue: {
       value: 45000,
       currency: 'USD',
-      change: '↑ $5,000 from last month',
+      change: '↑ ₹5,000 from last month',
     },
     netProfit: {
       value: 15000,
       currency: 'USD',
-      change: '↑ $500 this month',
+      change: '↑ ₹500 this month',
     },
   },
   studentOverview: {

@@ -1,0 +1,79 @@
+/* Reports & Analytics Module — Kaya Mantra Editorial Aesthetic */
+
+.rpt-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.rpt-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.rpt-title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--color-deep-bronze);
+}
+
+.rpt-subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--color-oxidized-gold);
+  margin-top: 0.2rem;
+}
+
+.rpt-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.rpt-kpi {
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid rgba(142, 124, 104, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: rgba(250, 248, 244, 0.94);
+}
+
+.rpt-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-oxidized-gold);
+}
+
+.rpt-kpi-val {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  color: var(--color-deep-bronze);
+}
+
+.rpt-export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+@media (max-width: 1024px) {
+  .rpt-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .rpt-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
