@@ -1,0 +1,204 @@
+/* Fee Receipt Module — Kaya Mantra Editorial Aesthetic + Print Styles */
+
+.rcpt-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.rcpt-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.rcpt-title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--color-deep-bronze);
+  letter-spacing: 0.02em;
+}
+
+.rcpt-subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--color-oxidized-gold);
+  margin-top: 0.2rem;
+}
+
+/* Printable Receipt Paper */
+.rcpt-paper {
+  background: #ffffff;
+  border: 1px solid rgba(142, 124, 104, 0.35);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+  box-shadow: 0 10px 30px rgba(74, 63, 53, 0.06);
+  color: var(--color-body-umber);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.rcpt-paper-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 2px solid var(--color-sunrise-gold);
+}
+
+.rcpt-brand-name {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  letter-spacing: 0.08em;
+  color: var(--color-deep-bronze);
+}
+
+.rcpt-brand-sub {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--color-oxidized-gold);
+}
+
+.rcpt-badge-box {
+  text-align: right;
+}
+
+.rcpt-number-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-oxidized-gold);
+}
+
+.rcpt-number-val {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  color: var(--color-burnt-amber);
+}
+
+.rcpt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.rcpt-section-title {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--color-deep-bronze);
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid rgba(142, 124, 104, 0.22);
+}
+
+.rcpt-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  padding: 0.28rem 0;
+}
+
+.rcpt-kv span {
+  color: var(--color-oxidized-gold);
+}
+
+.rcpt-kv strong {
+  color: var(--color-deep-bronze);
+  text-align: right;
+}
+
+.rcpt-amount-box {
+  background: rgba(241, 227, 217, 0.45);
+  border: 1px solid rgba(142, 124, 104, 0.25);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rcpt-amount-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-deep-bronze);
+}
+
+.rcpt-amount-val {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  color: var(--color-deep-bronze);
+}
+
+.rcpt-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(142, 124, 104, 0.2);
+  font-size: 0.82rem;
+  color: var(--color-oxidized-gold);
+}
+
+.rcpt-sig {
+  text-align: center;
+  min-width: 170px;
+  border-top: 1px solid var(--color-oxidized-gold);
+  padding-top: 0.35rem;
+  color: var(--color-deep-bronze);
+}
+
+@media (max-width: 640px) {
+  .rcpt-grid {
+    grid-template-columns: 1fr;
+  }
+  .rcpt-paper {
+    padding: 1.25rem;
+  }
+  .rcpt-badge-box {
+    text-align: left;
+  }
+}
+
+/* Print Styles — hide chrome, print only receipt */
+@media print {
+  .dash-sidebar,
+  .dash-topbar,
+  .rcpt-no-print {
+    display: none !important;
+  }
+
+  .dash-shell {
+    display: block !important;
+    background: #ffffff !important;
+  }
+
+  .dash-content {
+    padding: 0 !important;
+  }
+
+  .rcpt-paper {
+    box-shadow: none !important;
+    border: 1px solid #d4c9bc !important;
+    border-radius: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+}

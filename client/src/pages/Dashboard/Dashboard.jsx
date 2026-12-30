@@ -1,7 +1,11 @@
-ï»¿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import API_BASE_URL from '../../services/api.js';
 import StudentRegistration from '../Registration/StudentRegistration.jsx';
-
+import Students from '../Students/Students.jsx';
+import Fees from '../Fees/Fees.jsx';
+import Receipts from '../Receipts/Receipts.jsx';
+import Reports from '../Reports/Reports.jsx';
+import Settings from '../Settings/Settings.jsx';
 import './Dashboard.css';
 
 const NAV_ITEMS = [
@@ -33,7 +37,7 @@ const GROUP_COLORS = {
 };
 
 const formatNumber = (n) => Number(n || 0).toLocaleString();
-const formatCurrency = (n) => `$${Number(n || 0).toLocaleString()}`;
+const formatCurrency = (n) => `?${Number(n || 0).toLocaleString()}`;
 
 function NavIcon({ name }) {
   const props = {
@@ -290,19 +294,19 @@ function Dashboard({ onLogout, adminEmail, token }) {
 
   <div className="dash-kpi-card kpi-blush">
     <span className="dash-kpi-label">Total Teachers</span>
-    <strong className="dash-kpi-value">â€”</strong>
+    <strong className="dash-kpi-value">—</strong>
     <span className="dash-kpi-meta">Teacher module pending</span>
   </div>
 
   <div className="dash-kpi-card kpi-gold">
     <span className="dash-kpi-label">Monthly Revenue</span>
-    <strong className="dash-kpi-value">â€”</strong>
+    <strong className="dash-kpi-value">—</strong>
     <span className="dash-kpi-meta">Fees module pending</span>
   </div>
 
   <div className="dash-kpi-card kpi-celadon">
     <span className="dash-kpi-label">Net Profit</span>
-    <strong className="dash-kpi-value">â€”</strong>
+    <strong className="dash-kpi-value">—</strong>
     <span className="dash-kpi-meta">Expenses module pending</span>
   </div>
 </section>
@@ -364,7 +368,7 @@ function Dashboard({ onLogout, adminEmail, token }) {
   <div className="dash-stat-lines">
     <div>
       <span>Payment Records</span>
-      <strong>â€”</strong>
+      <strong>—</strong>
     </div>
     <div>
       <span>Fees Collection</span>
@@ -437,6 +441,16 @@ function Dashboard({ onLogout, adminEmail, token }) {
             </>
           ) : activeTab === 'registration' ? (
             <StudentRegistration />
+          ) : activeTab === 'students' ? (
+            <Students />
+          ) : activeTab === 'fees' ? (
+            <Fees />
+          ) : activeTab === 'receipt' ? (
+            <Receipts />
+          ) : activeTab === 'reports' ? (
+            <Reports />
+          ) : activeTab === 'settings' ? (
+            <Settings adminEmail={adminEmail} onLogout={onLogout} />
           ) : (
             <section className="dash-card dash-placeholder">
               <h2 className="dash-card-title">{currentTitle}</h2>
@@ -459,6 +473,7 @@ function Dashboard({ onLogout, adminEmail, token }) {
 }
 
 export default Dashboard;
+
 
 
 

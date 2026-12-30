@@ -12,19 +12,23 @@
 
 /* Sidebar */
 .dash-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 1.75rem 1.1rem;
+  padding: 1.25rem 1rem;
   background: rgba(241, 227, 217, 0.42);
   border-right: 1px solid rgba(142, 124, 104, 0.22);
+  overflow: hidden;
 }
 
 .dash-brand {
   display: flex;
   flex-direction: column;
-  padding: 0 0.75rem 1.75rem;
+  padding: 0 0.75rem 1rem;
   border-bottom: 1px solid rgba(142, 124, 104, 0.2);
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.85rem;
 }
 
 .dash-brand-title {
@@ -49,19 +53,19 @@
 
 .dash-sidebar-footer {
   margin-top: auto;
-  padding-top: 1rem;
+  padding-top: 0.75rem;
   border-top: 1px solid rgba(142, 124, 104, 0.2);
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.2rem;
 }
 
 .dash-nav-item {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.65rem 0.9rem;
+  gap: 0.65rem;
+  padding: 0.52rem 0.85rem;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 9999px;
