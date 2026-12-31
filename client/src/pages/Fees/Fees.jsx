@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useFees } from '../../hooks/fees/useFees.js';
 import { COURSES_MOCK } from '../../services/mockData.js';
 import FeeStats from '../../components/fees/FeeStats.jsx';
@@ -18,9 +18,28 @@ const TABS = [
   { id: 'history', label: 'Payment History' },
 ];
 
+const formStyle = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+  gap: '12px',
+  alignItems: 'end',
+  marginBottom: '20px',
+};
+
+const fieldStyle = {
+  width: '100%',
+  padding: '10px',
+  border: '1px solid #d8d0c2',
+  borderRadius: '7px',
+  background: '#fff',
+  color: '#333',
+};
+
 function Fees() {
   const [activeTab, setActiveTab] = useState('overview');
+
   const {
+    students,
     summary,
     structures,
     installments,
@@ -34,7 +53,89 @@ function Fees() {
     statusFilter,
     setStatusFilter,
     fetchFees,
+    createFee,
+    recordPayment,
   } = useFees();
+
+  const [feeStudentId, setFeeStudentId] = useState('');
+  const [totalFee, setTotalFee] = useState('');
+  const [feeDueDate, setFeeDueDate] = useState('');
+
+  const [paymentStudentId, setPaymentStudentId] = useState('');
+  const [paymentAmount, setPaymentAmount] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('Cash');
+  const [transactionId, setTransactionId] = useState('');
+  const [remarks, setRemarks] = useState('');
+
+  const [savingFee, setSavingFee] = useState(false);
+  const [savingPayment, setSavingPayment] = useState(false);
+  const [formMessage, setFormMessage] = useState('');
+  const [formError, setFormError] = useState('');
+
+  const handleCreateFee = async (event) => {
+    event.preventDefault();
+    setFormMessage('');
+    setFormError('');
+
+    if (!feeStudentId || !totalFee || Number(totalFee) <= 0) {
+      setFormError('Please select a student and enter a valid total fee.');
+      return;
+    }
+
+    setSavingFee(true);
+
+    try {
+      const payload = {
+        studentId: feeStudentId,
+        totalFee: Number(totalFee),
+        installments: feeDueDate
+          ? [{ amount: Number(totalFee), dueDate: feeDueDate }]
+          : [],
+      };
+
+      await createFee(payload);
+
+      setFeeStudentId('');
+      setTotalFee('');
+      setFeeDueDate('');
+      setFormMessage('Fee record created successfully.');
+    } catch (err) {
+      setFormError(err.message || 'Unable to create fee record.');
+    } finally {
+      setSavingFee(false);
+    }
+  };
+
+  const handleRecordPayment = async (event) => {
+    event.preventDefault();
+    setFormMessage('');
+    setFormError('');
+
+    if (!paymentStudentId || !paymentAmount || Number(paymentAmount) <= 0) {
+      setFormError('Please select a student and enter a valid payment amount.');
+      return;
+    }
+
+    setSavingPayment(true);
+
+    try {
+      await recordPayment(paymentStudentId, {
+        amount: Number(paymentAmount),
+        paymentMethod,
+        transactionId: transactionId.trim(),
+        remarks: remarks.trim(),
+      });
+
+      setPaymentAmount('');
+      setTransactionId('');
+      setRemarks('');
+      setFormMessage('Payment recorded successfully.');
+    } catch (err) {
+      setFormError(err.message || 'Unable to record payment.');
+    } finally {
+      setSavingPayment(false);
+    }
+  };
 
   return (
     <div className="fee-wrapper">
@@ -51,6 +152,153 @@ function Fees() {
       </div>
 
       <FeeStats summary={summary} />
+
+      <section className="sm-card" style={{ padding: '20px', marginBottom: '20px' }}>
+        <h3>Create Student Fee</h3>
+        <p>Select a registered student and create their fee record.</p>
+
+        <form onSubmit={handleCreateFee} style={formStyle}>
+          <label>
+            Student
+            <select
+              style={fieldStyle}
+              value={feeStudentId}
+              onChange={(e) => setFeeStudentId(e.target.value)}
+              required
+            >
+              <option value="">Select student</option>
+              {students.map((student) => (
+                <option key={student._id} value={student.studentId}>
+                  {student.fullName} ({student.studentId})
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Total Fee (₹)
+            <input
+              style={fieldStyle}
+              type="number"
+              min="1"
+              step="0.01"
+              value={totalFee}
+              onChange={(e) => setTotalFee(e.target.value)}
+              placeholder="Enter total fee"
+              required
+            />
+          </label>
+
+          <label>
+            Optional Due Date
+            <input
+              style={fieldStyle}
+              type="date"
+              value={feeDueDate}
+              onChange={(e) => setFeeDueDate(e.target.value)}
+            />
+          </label>
+
+          <button type="submit" className="sm-btn-outline" disabled={savingFee || loading}>
+            {savingFee ? 'Creating...' : 'Create Fee'}
+          </button>
+        </form>
+
+        <p style={{ fontSize: '13px' }}>
+          If a due date is entered, the full fee is added as one installment.
+          Leave it blank if no due date is set.
+        </p>
+      </section>
+
+      <section className="sm-card" style={{ padding: '20px', marginBottom: '20px' }}>
+        <h3>Record Fee Payment</h3>
+        <p>Record a payment against a student's pending fee balance.</p>
+
+        <form onSubmit={handleRecordPayment} style={formStyle}>
+          <label>
+            Student with Pending Fee
+            <select
+              style={fieldStyle}
+              value={paymentStudentId}
+              onChange={(e) => setPaymentStudentId(e.target.value)}
+              required
+            >
+              <option value="">Select student</option>
+              {installments.map((item) => (
+                <option key={item.studentId} value={item.studentId}>
+                  {item.studentName} ({item.studentId}) — Pending ₹{item.remainingAmount}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Payment Amount (₹)
+            <input
+              style={fieldStyle}
+              type="number"
+              min="1"
+              step="0.01"
+              value={paymentAmount}
+              onChange={(e) => setPaymentAmount(e.target.value)}
+              placeholder="Enter amount"
+              required
+            />
+          </label>
+
+          <label>
+            Payment Method
+            <select
+              style={fieldStyle}
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value)}
+            >
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Card">Card</option>
+            </select>
+          </label>
+
+          <label>
+            Transaction ID (Optional)
+            <input
+              style={fieldStyle}
+              value={transactionId}
+              onChange={(e) => setTransactionId(e.target.value)}
+              maxLength="100"
+              placeholder="Transaction reference"
+            />
+          </label>
+
+          <label>
+            Remarks (Optional)
+            <input
+              style={fieldStyle}
+              value={remarks}
+              onChange={(e) => setRemarks(e.target.value)}
+              maxLength="500"
+              placeholder="Payment remarks"
+            />
+          </label>
+
+          <button type="submit" className="sm-btn-outline" disabled={savingPayment || loading}>
+            {savingPayment ? 'Saving...' : 'Record Payment'}
+          </button>
+        </form>
+      </section>
+
+      {formMessage && (
+        <p role="status" style={{ color: 'green', marginBottom: '12px' }}>
+          {formMessage}
+        </p>
+      )}
+
+      {formError && (
+        <p role="alert" style={{ color: 'crimson', marginBottom: '12px' }}>
+          {formError}
+        </p>
+      )}
 
       <div className="fee-tabs" role="tablist" aria-label="Fees sections">
         {TABS.map((tab) => (
@@ -121,37 +369,21 @@ function Fees() {
             onRetry={fetchFees}
           />
         )}
+
         {activeTab === 'structures' && (
-          <FeeStructures
-            structures={structures}
-            loading={loading}
-            error={error}
-            onRetry={fetchFees}
-          />
+          <FeeStructures structures={structures} loading={loading} error={error} onRetry={fetchFees} />
         )}
+
         {activeTab === 'installments' && (
-          <InstallmentManager
-            installments={installments}
-            loading={loading}
-            error={error}
-            onRetry={fetchFees}
-          />
+          <InstallmentManager installments={installments} loading={loading} error={error} onRetry={fetchFees} />
         )}
+
         {activeTab === 'dues' && (
-          <DueDateTracker
-            installments={installments}
-            loading={loading}
-            error={error}
-            onRetry={fetchFees}
-          />
+          <DueDateTracker installments={installments} loading={loading} error={error} onRetry={fetchFees} />
         )}
+
         {activeTab === 'history' && (
-          <PaymentHistory
-            payments={payments}
-            loading={loading}
-            error={error}
-            onRetry={fetchFees}
-          />
+          <PaymentHistory payments={payments} loading={loading} error={error} onRetry={fetchFees} />
         )}
       </section>
     </div>

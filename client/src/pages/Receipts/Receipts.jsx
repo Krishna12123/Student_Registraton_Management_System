@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useReceipts } from '../../hooks/receipts/useReceipts.js';
 import { COURSES_MOCK } from '../../services/mockData.js';
+import { receiptService } from '../../services/receipts/receiptService.js';
 import ReceiptDocument from '../../components/receipts/ReceiptDocument.jsx';
 import '../../components/students/students.css';
 import '../../components/receipts/receipts.css';
 
-const formatCurrency = (n) => `₹${Number(n || 0).toLocaleString()}`;
+const formatCurrency = (n) => `â‚¹${Number(n || 0).toLocaleString()}`;
 
 function Receipts() {
   const {
@@ -20,6 +21,7 @@ function Receipts() {
   } = useReceipts();
 
   const [selectedReceipt, setSelectedReceipt] = useState(null);
+  const [downloading, setDownloading] = useState(null);
 
   if (selectedReceipt) {
     return (
@@ -113,12 +115,12 @@ function Receipts() {
               <tbody>
                 {receipts.map((r) => (
                   <tr key={r.receiptNumber || r.transactionId}>
-                    <td className="sm-id-mono">{r.receiptNumber || '—'}</td>
-                    <td className="sm-name-cell">{r.studentName || '—'}</td>
-                    <td className="sm-id-mono">{r.studentId || '—'}</td>
+                    <td className="sm-id-mono">{r.receiptNumber || 'â€”'}</td>
+                    <td className="sm-name-cell">{r.studentName || 'â€”'}</td>
+                    <td className="sm-id-mono">{r.studentId || 'â€”'}</td>
                     <td>{formatCurrency(r.amount)}</td>
-                    <td>{r.paymentDate || '—'}</td>
-                    <td>{r.paymentMethod || '—'}</td>
+                    <td>{r.paymentDate || 'â€”'}</td>
+                    <td>{r.paymentMethod || 'â€”'}</td>
                     <td>
                       <button
                         type="button"
@@ -127,6 +129,32 @@ function Receipts() {
                         onClick={() => setSelectedReceipt(r)}
                       >
                         View Receipt
+                      <button
+                        type="button"
+                        className="sm-btn-outline"
+                        style={{ padding: '0.32rem 0.75rem', marginLeft: '6px' }}
+                        disabled={downloading === r.receiptNumber}
+                        onClick={async () => {
+                          try {
+                            setDownloading(r.receiptNumber);
+                            const blob = await receiptService.download(r.receiptNumber);
+                            const url = URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = `Receipt-${r.receiptNumber}.pdf`;
+                            document.body.appendChild(link);
+                            link.click();
+                            link.remove();
+                            URL.revokeObjectURL(url);
+                          } catch (err) {
+                            window.alert(err.message || 'Receipt download failed');
+                          } finally {
+                            setDownloading(null);
+                          }
+                        }}
+                      >
+                        {downloading === r.receiptNumber ? 'Downloading...' : 'Download PDF'}
+                      </button>
                       </button>
                     </td>
                   </tr>
@@ -141,3 +169,6 @@ function Receipts() {
 }
 
 export default Receipts;
+
+
+
