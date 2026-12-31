@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { COURSES_MOCK } from '../../services/mockData.js';
+﻿import React, { useState, useEffect } from 'react';
+import { settingsService } from '../../services/settings/settingsService.js';
 import './StudentRegistration.css';
 
 const generateStudentId = () => {
@@ -32,12 +32,37 @@ const INITIAL_FORM = {
   photoName: '',
 };
 
-function StudentRegistration({ onRegisterSuccess, courses = COURSES_MOCK }) {
+function StudentRegistration({ onRegisterSuccess }) {
   const [form, setForm] = useState(INITIAL_FORM);
+  const [courses, setCourses] = useState([]);
+  const [batches, setBatches] = useState([]);
+  const [coursesLoading, setCoursesLoading] = useState(true);
+  const [dataError, setDataError] = useState('');
   const [submitted, setSubmitted] = useState(null);
   const [error, setError] = useState('');
 
-  const selectedCourse = courses.find((c) => c.id === form.course);
+  useEffect(() => {
+    const loadRegistrationData = async () => {
+      try {
+        setCoursesLoading(true);
+        setDataError('');
+        const [courseResult, batchResult] = await Promise.all([
+          settingsService.getCourses(),
+          settingsService.getBatches(),
+        ]);
+        setCourses((courseResult.data || []).filter((course) => course.status === 'Active'));
+        setBatches((batchResult.data || []).filter((batch) => batch.status === 'Active'));
+      } catch (err) {
+        setDataError(err.message || 'Unable to load courses and batches.');
+      } finally {
+        setCoursesLoading(false);
+      }
+    };
+    loadRegistrationData();
+  }, []);
+
+  const selectedCourse = courses.find((c) => c.courseName === form.course);
+  const selectedBatches = batches.filter((b) => b.course?._id === selectedCourse?._id);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -91,7 +116,7 @@ function StudentRegistration({ onRegisterSuccess, courses = COURSES_MOCK }) {
     setSubmitted({
       studentId: form.studentId,
       fullName: form.fullName,
-      course: selectedCourse?.name || form.course,
+      course: selectedCourse?.courseName || form.course,
       batch: form.batch,
       admissionDate: form.admissionDate,
     });
@@ -119,7 +144,7 @@ function StudentRegistration({ onRegisterSuccess, courses = COURSES_MOCK }) {
             onClick={handleRegenerateId}
             title="Generate new Student ID"
           >
-            ↻
+            â†»
           </button>
         </div>
       </div>
@@ -128,7 +153,7 @@ function StudentRegistration({ onRegisterSuccess, courses = COURSES_MOCK }) {
         <div className="reg-banner-success">
           <div>
             <strong>Admission Recorded:</strong> {submitted.fullName} ({submitted.studentId}) enrolled in{' '}
-            {submitted.course} — {submitted.batch} on {submitted.admissionDate}.
+            {submitted.course} â€” {submitted.batch} on {submitted.admissionDate}.
           </div>
           <button type="button" className="reg-banner-btn" onClick={handleReset}>
             Register Another
@@ -313,10 +338,10 @@ function StudentRegistration({ onRegisterSuccess, courses = COURSES_MOCK }) {
                 <div className="reg-field">
                   <label htmlFor="course">Course / Stream *</label>
                   <select id="course" name="course" value={form.course} onChange={handleChange}>
-                    <option value="">Select a course</option>
+                    <option value="">{coursesLoading ? 'Loading courses...' : 'Select a course'}</option>
                     {courses.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
+                      <option key={c._id} value={c.courseName}>
+                        {c.courseName}
                       </option>
                     ))}
                   </select>
@@ -334,9 +359,9 @@ function StudentRegistration({ onRegisterSuccess, courses = COURSES_MOCK }) {
                     <option value="">
                       {selectedCourse ? 'Select a batch' : 'Select a course first'}
                     </option>
-                    {selectedCourse?.batches.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
+                    {selectedBatches.map((b) => (
+                      <option key={b._id} value={b.batchName}>
+                        {b.batchName} ({b.startTime} - {b.endTime})
                       </option>
                     ))}
                   </select>
@@ -420,11 +445,11 @@ function StudentRegistration({ onRegisterSuccess, courses = COURSES_MOCK }) {
                 </div>
                 <div>
                   <span>Course</span>
-                  <strong>{selectedCourse?.name || '—'}</strong>
+                  <strong>{selectedCourse?.courseName || 'â€”'}</strong>
                 </div>
                 <div>
                   <span>Batch</span>
-                  <strong>{form.batch || '—'}</strong>
+                  <strong>{form.batch || 'â€”'}</strong>
                 </div>
               </div>
             </section>
@@ -445,3 +470,6 @@ function StudentRegistration({ onRegisterSuccess, courses = COURSES_MOCK }) {
 }
 
 export default StudentRegistration;
+
+
+
