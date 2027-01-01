@@ -11,7 +11,7 @@ function StudentForm({ student, onSave, onCancel, courses = COURSES_MOCK }) {
       phone: student?.phone || '',
       course: student?.course || '',
       batch: student?.batch || '',
-      admissionDate: student?.admissionDate || '',
+      admissionDate: student?.admissionDate ? String(student.admissionDate).slice(0, 10) : '',
       status: student?.status || 'Active',
       address: student?.address || '',
     }),

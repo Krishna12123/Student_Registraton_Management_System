@@ -134,6 +134,7 @@ function NavIcon({ name }) {
 
 function Dashboard({ onLogout, adminEmail, token }) {
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [search, setSearch] = useState('');
   const [dashboardData, setDashboardData] = useState(null);
   const [dashboardLoading, setDashboardLoading] = useState(true);
@@ -205,12 +206,38 @@ function Dashboard({ onLogout, adminEmail, token }) {
     allItems.find((item) => item.id === activeTab)?.label || 'Dashboard';
 
   return (
-    <div className="dash-shell">
+    <div className={`dash-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       {/* Left Sidebar Navigation */}
       <aside className="dash-sidebar">
         <div className="dash-brand">
-          <span className="dash-brand-title">ACADEMY</span>
-          <span className="dash-brand-sub">Student Portal</span>
+          <div className="dash-brand-text">
+            <span className="dash-brand-title">ACADEMY</span>
+            <span className="dash-brand-sub">Student Portal</span>
+          </div>
+          <button
+            type="button"
+            className="dash-sidebar-toggle"
+            onClick={() => setSidebarCollapsed((prev) => !prev)}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {sidebarCollapsed ? (
+                <polyline points="9 18 15 12 9 6" />
+              ) : (
+                <polyline points="15 18 9 12 15 6" />
+              )}
+            </svg>
+          </button>
         </div>
 
         <nav className="dash-nav">
@@ -220,9 +247,10 @@ function Dashboard({ onLogout, adminEmail, token }) {
               type="button"
               className={`dash-nav-item ${activeTab === item.id ? 'active' : ''}`}
               onClick={() => setActiveTab(item.id)}
+              title={item.label}
             >
               <NavIcon name={item.icon} />
-              <span>{item.label}</span>
+              <span className="dash-nav-label">{item.label}</span>
             </button>
           ))}
         </nav>
@@ -234,9 +262,10 @@ function Dashboard({ onLogout, adminEmail, token }) {
               type="button"
               className={`dash-nav-item ${activeTab === item.id ? 'active' : ''}`}
               onClick={() => setActiveTab(item.id)}
+              title={item.label}
             >
               <NavIcon name={item.icon} />
-              <span>{item.label}</span>
+              <span className="dash-nav-label">{item.label}</span>
             </button>
           ))}
 
@@ -244,9 +273,10 @@ function Dashboard({ onLogout, adminEmail, token }) {
             type="button"
             className="dash-nav-item dash-logout"
             onClick={onLogout}
+            title="Log Out"
           >
             <NavIcon name="logout" />
-            <span>Log Out</span>
+            <span className="dash-nav-label">Log Out</span>
           </button>
         </div>
       </aside>

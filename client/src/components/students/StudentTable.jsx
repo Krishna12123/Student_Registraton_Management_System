@@ -99,7 +99,7 @@ function StudentTable({
                   <td>{student.email || '—'}</td>
                   <td>{student.phone || '—'}</td>
                   <td>{student.department || student.course || '—'}</td>
-                  <td>{student.admissionDate || '—'}</td>
+                  <td>{student.admissionDate ? String(student.admissionDate).slice(0, 10) : '—'}</td>
                   <td>
                     <span
                       className={`sm-badge ${

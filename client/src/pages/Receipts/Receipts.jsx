@@ -122,40 +122,42 @@ function Receipts() {
                     <td>{r.paymentDate || 'â€”'}</td>
                     <td>{r.paymentMethod || 'â€”'}</td>
                     <td>
-                      <button
-                        type="button"
-                        className="sm-btn-outline"
-                        style={{ padding: '0.32rem 0.75rem' }}
-                        onClick={() => setSelectedReceipt(r)}
-                      >
-                        View Receipt
-                      <button
-                        type="button"
-                        className="sm-btn-outline"
-                        style={{ padding: '0.32rem 0.75rem', marginLeft: '6px' }}
-                        disabled={downloading === r.receiptNumber}
-                        onClick={async () => {
-                          try {
-                            setDownloading(r.receiptNumber);
-                            const blob = await receiptService.download(r.receiptNumber);
-                            const url = URL.createObjectURL(blob);
-                            const link = document.createElement('a');
-                            link.href = url;
-                            link.download = `Receipt-${r.receiptNumber}.pdf`;
-                            document.body.appendChild(link);
-                            link.click();
-                            link.remove();
-                            URL.revokeObjectURL(url);
-                          } catch (err) {
-                            window.alert(err.message || 'Receipt download failed');
-                          } finally {
-                            setDownloading(null);
-                          }
-                        }}
-                      >
-                        {downloading === r.receiptNumber ? 'Downloading...' : 'Download PDF'}
-                      </button>
-                      </button>
+                      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <button
+                          type="button"
+                          className="sm-btn-outline"
+                          style={{ padding: '0.32rem 0.75rem', whiteSpace: 'nowrap' }}
+                          onClick={() => setSelectedReceipt(r)}
+                        >
+                          View Receipt
+                        </button>
+                        <button
+                          type="button"
+                          className="sm-btn-outline"
+                          style={{ padding: '0.32rem 0.75rem', whiteSpace: 'nowrap' }}
+                          disabled={downloading === r.receiptNumber}
+                          onClick={async () => {
+                            try {
+                              setDownloading(r.receiptNumber);
+                              const blob = await receiptService.download(r.receiptNumber);
+                              const url = URL.createObjectURL(blob);
+                              const link = document.createElement('a');
+                              link.href = url;
+                              link.download = `Receipt-${r.receiptNumber}.pdf`;
+                              document.body.appendChild(link);
+                              link.click();
+                              link.remove();
+                              URL.revokeObjectURL(url);
+                            } catch (err) {
+                              window.alert(err.message || 'Receipt download failed');
+                            } finally {
+                              setDownloading(null);
+                            }
+                          }}
+                        >
+                          {downloading === r.receiptNumber ? 'Downloading...' : 'Download PDF'}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

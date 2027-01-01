@@ -134,7 +134,7 @@ function StudentProfile({ student, onBack, onEdit, onDeactivate, onDelete }) {
             </div>
             <div className="sm-detail-item">
               <span>Admission Date</span>
-              <strong>{student.admissionDate || '—'}</strong>
+              <strong>{student.admissionDate ? String(student.admissionDate).slice(0, 10) : '—'}</strong>
             </div>
             <div className="sm-detail-item">
               <span>Academic Status</span>

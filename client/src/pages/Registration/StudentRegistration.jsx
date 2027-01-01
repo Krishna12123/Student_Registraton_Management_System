@@ -248,12 +248,12 @@ function StudentRegistration({ onRegisterSuccess }) {
                   />
                 </div>
 
-                <div className="reg-field reg-field-full">
+                <div className="reg-field">
                   <label htmlFor="address">Residential Address</label>
                   <textarea
                     id="address"
                     name="address"
-                    rows="2"
+                    rows="1"
                     placeholder="Street, city, state, postal code"
                     value={form.address}
                     onChange={handleChange}
@@ -317,7 +317,7 @@ function StudentRegistration({ onRegisterSuccess }) {
                   />
                 </div>
 
-                <div className="reg-field reg-field-full">
+                <div className="reg-field">
                   <label htmlFor="guardianOccupation">Occupation</label>
                   <input
                     id="guardianOccupation"
