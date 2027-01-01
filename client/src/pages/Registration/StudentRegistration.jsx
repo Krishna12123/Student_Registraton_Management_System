@@ -205,7 +205,7 @@ function StudentRegistration({ onRegisterSuccess }) {
                 </div>
 
                 <div className="reg-field">
-                  <label htmlFor="bloodGroup">Blood Group</label>
+                  <label htmlFor="bloodGroup">Blood Group (Optional)</label>
                   <select
                     id="bloodGroup"
                     name="bloodGroup"
@@ -445,11 +445,11 @@ function StudentRegistration({ onRegisterSuccess }) {
                 </div>
                 <div>
                   <span>Course</span>
-                  <strong>{selectedCourse?.courseName || 'â€”'}</strong>
+                  <strong>{selectedCourse?.courseName || 'null'}</strong>
                 </div>
                 <div>
                   <span>Batch</span>
-                  <strong>{form.batch || 'â€”'}</strong>
+                  <strong>{form.batch || 'null'}</strong>
                 </div>
               </div>
             </section>

@@ -19,12 +19,14 @@ export const BACKEND_LIMITATIONS = {
 };
 
 async function request(path, options = {}) {
+  const token = localStorage.getItem('ecs_admin_token');
   const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
-    ...options,
   });
 
   if (!response.ok) {

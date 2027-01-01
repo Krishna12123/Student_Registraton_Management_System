@@ -1,22 +1,35 @@
 import React, { useState } from 'react';
 import './AdminLogin.css';
 
-function AdminLogin({ onLogin }) {
+function AdminLogin({ onLogin, serverError = '', loading = false }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email.trim() || !password.trim()) {
-      setError('Please enter both email and password.');
-      return;
-    }
-    setError('');
-    if (onLogin) {
-      onLogin({ email, password });
+    try {
+      const trimmedEmail = email.trim();
+      const trimmedPassword = password.trim();
+
+      if (!trimmedEmail || !trimmedPassword) {
+        throw new Error('Please enter both email and password.');
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        throw new Error('Please enter a valid email address.');
+      }
+
+      setError('');
+      if (onLogin) {
+        await onLogin({ email: trimmedEmail, password: trimmedPassword });
+      }
+    } catch (err) {
+      setError(err.message || 'Something went wrong while signing in.');
     }
   };
+
+  const displayError = error || serverError;
 
   return (
     <div className="admin-login-container">
@@ -25,7 +38,11 @@ function AdminLogin({ onLogin }) {
         <p className="admin-login-subtitle">Student Registration Portal</p>
 
         <form className="admin-login-form" onSubmit={handleSubmit}>
-          {error && <div className="admin-login-error">{error}</div>}
+          {displayError && (
+            <div className="admin-login-error" role="alert">
+              {displayError}
+            </div>
+          )}
 
           <div className="admin-login-field">
             <label htmlFor="admin-email">Email</label>
@@ -51,8 +68,8 @@ function AdminLogin({ onLogin }) {
             />
           </div>
 
-          <button type="submit" className="admin-login-button">
-            Sign In
+          <button type="submit" className="admin-login-button" disabled={loading}>
+            {loading ? 'Signing In...' : 'Sign In'}
           </button>
         </form>
       </div>

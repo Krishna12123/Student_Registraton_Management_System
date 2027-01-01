@@ -19,24 +19,38 @@ const TABS = [
 ];
 
 const formStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-  gap: '12px',
-  alignItems: 'end',
-  marginBottom: '20px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
+  marginTop: '14px',
+  marginBottom: '14px',
+};
+
+const labelStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+  fontSize: '13px',
+  fontWeight: 600,
+  color: '#4a4036',
 };
 
 const fieldStyle = {
   width: '100%',
-  padding: '10px',
+  height: '42px',
+  padding: '0 12px',
   border: '1px solid #d8d0c2',
-  borderRadius: '7px',
+  borderRadius: '8px',
   background: '#fff',
   color: '#333',
+  fontSize: '14px',
+  lineHeight: '42px',
+  boxSizing: 'border-box',
 };
 
 function Fees() {
   const [activeTab, setActiveTab] = useState('overview');
+  const [activeForm, setActiveForm] = useState(null);
 
   const {
     students,
@@ -153,12 +167,61 @@ function Fees() {
 
       <FeeStats summary={summary} />
 
-      <section className="sm-card" style={{ padding: '20px', marginBottom: '20px' }}>
-        <h3>Create Student Fee</h3>
-        <p>Select a registered student and create their fee record.</p>
+      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
+        <button
+          type="button"
+          className="sm-btn-outline"
+          style={activeForm === 'create' ? { background: '#c58a55', color: '#fff', borderColor: '#c58a55' } : undefined}
+          onClick={() => setActiveForm(activeForm === 'create' ? null : 'create')}
+        >
+          {activeForm === 'create' ? 'Close Create Fee' : '+ Create Student Fee'}
+        </button>
+        <button
+          type="button"
+          className="sm-btn-outline"
+          style={activeForm === 'payment' ? { background: '#c58a55', color: '#fff', borderColor: '#c58a55' } : undefined}
+          onClick={() => setActiveForm(activeForm === 'payment' ? null : 'payment')}
+        >
+          {activeForm === 'payment' ? 'Close Record Payment' : '+ Record Fee Payment'}
+        </button>
+      </div>
+
+      {activeForm === 'create' && (
+      <div
+        role="dialog"
+        aria-modal="true"
+        onClick={() => setActiveForm(null)}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(38, 30, 24, 0.45)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '16px',
+          zIndex: 1000,
+        }}
+      >
+      <section
+        className="sm-card"
+        onClick={(e) => e.stopPropagation()}
+        style={{ padding: '24px', width: '100%', maxWidth: '520px', maxHeight: '90vh', overflowY: 'auto', position: 'relative' }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+          <h3 style={{ margin: 0 }}>Create Student Fee</h3>
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => setActiveForm(null)}
+            style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: '#6b6259', lineHeight: 1 }}
+          >
+            ×
+          </button>
+        </div>
+        <p style={{ marginTop: 0 }}>Select a registered student and create their fee record.</p>
 
         <form onSubmit={handleCreateFee} style={formStyle}>
-          <label>
+          <label style={labelStyle}>
             Student
             <select
               style={fieldStyle}
@@ -175,7 +238,7 @@ function Fees() {
             </select>
           </label>
 
-          <label>
+          <label style={labelStyle}>
             Total Fee (₹)
             <input
               style={fieldStyle}
@@ -189,7 +252,7 @@ function Fees() {
             />
           </label>
 
-          <label>
+          <label style={labelStyle}>
             Optional Due Date
             <input
               style={fieldStyle}
@@ -199,20 +262,52 @@ function Fees() {
             />
           </label>
 
-          <button type="submit" className="sm-btn-outline" disabled={savingFee || loading}>
+          <button
+            type="submit"
+            className="sm-btn-outline"
+            disabled={savingFee || loading}
+            style={{ width: '100%', padding: '11px', marginTop: '4px', background: '#c58a55', color: '#fff', borderColor: '#c58a55', fontWeight: 600 }}
+          >
             {savingFee ? 'Creating...' : 'Create Fee'}
           </button>
         </form>
-
-        <p style={{ fontSize: '13px' }}>
-          If a due date is entered, the full fee is added as one installment.
-          Leave it blank if no due date is set.
-        </p>
       </section>
+      </div>
+      )}
 
-      <section className="sm-card" style={{ padding: '20px', marginBottom: '20px' }}>
-        <h3>Record Fee Payment</h3>
-        <p>Record a payment against a student's pending fee balance.</p>
+      {activeForm === 'payment' && (
+      <div
+        role="dialog"
+        aria-modal="true"
+        onClick={() => setActiveForm(null)}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(38, 30, 24, 0.45)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '16px',
+          zIndex: 1000,
+        }}
+      >
+      <section
+        className="sm-card"
+        onClick={(e) => e.stopPropagation()}
+        style={{ padding: '24px', width: '100%', maxWidth: '520px', maxHeight: '90vh', overflowY: 'auto', position: 'relative' }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+          <h3 style={{ margin: 0 }}>Record Fee Payment</h3>
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => setActiveForm(null)}
+            style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: '#6b6259', lineHeight: 1 }}
+          >
+            ×
+          </button>
+        </div>
+        <p style={{ marginTop: 0 }}>Record a payment against a student's pending fee balance.</p>
 
         <form onSubmit={handleRecordPayment} style={formStyle}>
           <label>
@@ -282,11 +377,18 @@ function Fees() {
             />
           </label>
 
-          <button type="submit" className="sm-btn-outline" disabled={savingPayment || loading}>
+          <button
+            type="submit"
+            className="sm-btn-outline"
+            disabled={savingPayment || loading}
+            style={{ width: '100%', padding: '11px', marginTop: '4px', background: '#c58a55', color: '#fff', borderColor: '#c58a55', fontWeight: 600 }}
+          >
             {savingPayment ? 'Saving...' : 'Record Payment'}
           </button>
         </form>
       </section>
+      </div>
+      )}
 
       {formMessage && (
         <p role="status" style={{ color: 'green', marginBottom: '12px' }}>

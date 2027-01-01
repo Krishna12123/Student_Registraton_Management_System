@@ -43,15 +43,11 @@ function App() {
 
   if (!admin) {
     return (
-      <>
-        <AdminLogin onLogin={handleLogin} />
-        {loginError && (
-          <p role="alert" style={{ textAlign: 'center', color: 'red' }}>
-            {loginError}
-          </p>
-        )}
-        {loading && <p style={{ textAlign: 'center' }}>Logging in...</p>}
-      </>
+      <AdminLogin
+        onLogin={handleLogin}
+        serverError={loginError}
+        loading={loading}
+      />
     );
   }
 

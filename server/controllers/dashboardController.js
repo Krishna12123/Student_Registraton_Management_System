@@ -1,4 +1,5 @@
 ﻿const Student = require('../models/Student');
+const Fee = require('../models/Fee');
 
 // Get Dashboard Summary
 const getDashboardSummary = async (req, res) => {
@@ -8,6 +9,7 @@ const getDashboardSummary = async (req, res) => {
       genderStats,
       courseStats,
       recentAdmissions,
+      allFees,
     ] = await Promise.all([
       Student.countDocuments(),
 
@@ -34,7 +36,32 @@ const getDashboardSummary = async (req, res) => {
         .sort({ createdAt: -1 })
         .limit(5)
         .select('studentId fullName course admissionDate'),
+
+      Fee.find().select('totalFee paidAmount pendingAmount payments status'),
     ]);
+
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+
+    let monthlyRevenue = 0;
+    let totalCollected = 0;
+    let totalPending = 0;
+    let totalPaymentRecords = 0;
+
+    allFees.forEach((fee) => {
+      totalCollected += fee.paidAmount || 0;
+      totalPending += fee.pendingAmount || 0;
+      if (Array.isArray(fee.payments)) {
+        totalPaymentRecords += fee.payments.length;
+        fee.payments.forEach((p) => {
+          const d = new Date(p.paymentDate);
+          if (d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
+            monthlyRevenue += p.amount || 0;
+          }
+        });
+      }
+    });
 
     const genderCounts = {
       male: 0,
@@ -67,10 +94,15 @@ const getDashboardSummary = async (req, res) => {
           studentsByGroup,
           recentAdmissions,
         },
+        feesOverview: {
+          monthlyRevenue,
+          totalCollected,
+          totalPending,
+          totalPaymentRecords,
+        },
         unavailableModules: [
           'teachers',
           'attendance',
-          'fees',
           'expenses',
         ],
       },

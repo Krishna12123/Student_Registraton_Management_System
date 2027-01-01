@@ -173,6 +173,8 @@ function Dashboard({ onLogout, adminEmail, token }) {
     }
   }, [token]);
 
+  const feesOverview = dashboardData?.feesOverview || { monthlyRevenue: 0, totalCollected: 0, totalPending: 0, totalPaymentRecords: 0 };
+
   const studentOverview = dashboardData?.studentOverview || {
     totalStudents: 0,
     totalMaleStudents: 0,
@@ -181,6 +183,22 @@ function Dashboard({ onLogout, adminEmail, token }) {
     studentsByGroup: [],
     recentAdmissions: [],
   };
+
+  const DONUT_FALLBACK_COLORS = ["#3e362e", "#c58a55", "#9ecfd6", "#a98f6d", "#6c8b7f"];
+  const donutBackground = (() => {
+    const groups = studentOverview.studentsByGroup || [];
+    const total = groups.reduce((sum, g) => sum + (g.count || 0), 0);
+    if (!total) return "#e5dfd7";
+    let acc = 0;
+    const stops = groups.map((g, i) => {
+      const color = GROUP_COLORS[g.group] || DONUT_FALLBACK_COLORS[i % DONUT_FALLBACK_COLORS.length];
+      const start = acc;
+      acc += ((g.count || 0) / total) * 100;
+      return color + " " + start.toFixed(1) + "% " + acc.toFixed(1) + "%";
+    });
+    return "conic-gradient(" + stops.join(", ") + ")";
+  })();
+
 
   const allItems = [...NAV_ITEMS, ...BOTTOM_NAV_ITEMS];
   const currentTitle =
@@ -292,23 +310,14 @@ function Dashboard({ onLogout, adminEmail, token }) {
     <span className="dash-kpi-meta">Live student records</span>
   </div>
 
-  <div className="dash-kpi-card kpi-blush">
-    <span className="dash-kpi-label">Total Teachers</span>
-    <strong className="dash-kpi-value">—</strong>
-    <span className="dash-kpi-meta">Teacher module pending</span>
-  </div>
-
   <div className="dash-kpi-card kpi-gold">
     <span className="dash-kpi-label">Monthly Revenue</span>
-    <strong className="dash-kpi-value">—</strong>
-    <span className="dash-kpi-meta">Fees module pending</span>
+    <strong className="dash-kpi-value">
+      {dashboardLoading ? "Loading..." : "â‚¹" + formatNumber(feesOverview.monthlyRevenue)}
+    </strong>
+    <span className="dash-kpi-meta">Current month collections</span>
   </div>
 
-  <div className="dash-kpi-card kpi-celadon">
-    <span className="dash-kpi-label">Net Profit</span>
-    <strong className="dash-kpi-value">—</strong>
-    <span className="dash-kpi-meta">Expenses module pending</span>
-  </div>
 </section>
 
               {/* Row 2: Student Overview & Payments Overview */}
@@ -319,7 +328,6 @@ function Dashboard({ onLogout, adminEmail, token }) {
                     <div className="dash-subpanel">
   <div className="dash-subpanel-head">
     <span>Student Statistics</span>
-    <span className="dash-chip">Live Data</span>
   </div>
   <div className="dash-stat-lines">
                         <div>
@@ -335,15 +343,15 @@ function Dashboard({ onLogout, adminEmail, token }) {
 
                     <div className="dash-subpanel dash-center">
                       <span className="dash-subpanel-title">Students by Group</span>
-                      <div className="dash-donut" aria-label="Students by group chart">
+                      <div className="dash-donut" style={{ background: donutBackground }} aria-label="Students by group chart">
                         <div className="dash-donut-hole" />
                       </div>
                       <div className="dash-legend">
-                        {studentOverview.studentsByGroup.map((g) => (
+                        {studentOverview.studentsByGroup.map((g, idx) => (
                           <div key={g.group}>
                             <span
                               className="dot"
-                              style={{ background: GROUP_COLORS[g.group] || 'var(--color-oxidized-gold)' }}
+                              style={{ background: GROUP_COLORS[g.group] || DONUT_FALLBACK_COLORS[idx % DONUT_FALLBACK_COLORS.length] }}
                             />
                             <span>{g.group}</span>
                             <strong>{formatNumber(g.count)}</strong>
@@ -368,15 +376,15 @@ function Dashboard({ onLogout, adminEmail, token }) {
   <div className="dash-stat-lines">
     <div>
       <span>Payment Records</span>
-      <strong>—</strong>
+      <strong>{dashboardLoading ? "Loading..." : formatNumber(feesOverview.totalPaymentRecords)}</strong>
     </div>
     <div>
       <span>Fees Collection</span>
-      <strong>Not available</strong>
+      <strong>{dashboardLoading ? "Loading..." : "â‚¹" + formatNumber(feesOverview.totalCollected)}</strong>
     </div>
   </div>
   <p className="dash-kpi-meta">
-    Live payment statistics will appear after the Fees module is connected.
+    Pending fees: â‚¹{formatNumber(feesOverview.totalPending)}
   </p>
   <div className="dash-card-footer">
     <button
@@ -404,9 +412,6 @@ function Dashboard({ onLogout, adminEmail, token }) {
       <strong>Not available</strong>
     </div>
   </div>
-  <p className="dash-kpi-meta">
-    Financial reports will appear after Fees and Expenses modules are connected.
-  </p>
   <div className="dash-card-footer">
     <button
       type="button"
@@ -417,27 +422,7 @@ function Dashboard({ onLogout, adminEmail, token }) {
     </button>
   </div>
 </div>
-<div className="dash-card">
-  <h2 className="dash-card-title">Teachers Overview</h2>
-  <div className="dash-stat-lines">
-    <div>
-      <span>Total Teachers</span>
-      <strong>Not available</strong>
-    </div>
-    <div>
-      <span>Teacher Records</span>
-      <strong>Teacher module pending</strong>
-    </div>
-  </div>
-  <p className="dash-kpi-meta">
-    Teacher details and salary statistics will appear after the Teacher module is connected.
-  </p>
-  <div className="dash-card-footer">
-    <button type="button" className="dash-btn-outline">
-      Teacher Management
-    </button>
-  </div>
-</div></section>
+</section>
             </>
           ) : activeTab === 'registration' ? (
             <StudentRegistration />
