@@ -1,35 +1,46 @@
 import API_BASE_URL from '../api.js';
 
-/**
- * Reports & Analytics API Service
- *
- * NOTE: The current backend (`server/routes/index.js`) only exposes GET /api/health.
- * No report aggregation endpoints exist yet. These functions call the existing
- * API_BASE_URL and surface explicit errors instead of returning invented data.
- */
-
 export const REPORT_BACKEND_LIMITATIONS = {
-  monthlyFees: 'GET /api/reports/monthly-fee-collection is not implemented in the backend.',
-  pendingFees: 'GET /api/reports/pending-fees is not implemented in the backend.',
-  courseStudents: 'GET /api/reports/course-wise-students is not implemented in the backend.',
-  admissions: 'GET /api/reports/admissions is not implemented in the backend.',
+  monthlyFees: 'Monthly fee collection report endpoint is not available.',
+  pendingFees: 'Pending fees report endpoint is not available.',
+  courseStudents: 'Course-wise students report endpoint is not available.',
+  admissions: 'Student registration report endpoint is not available.',
 };
 
-async function request(path) {
+async function request(path, token) {
+  if (!token) {
+    throw new Error('Login token is missing. Please login again.');
+  }
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
   });
+
+  const result = await response.json().catch(() => ({}));
+
   if (!response.ok) {
-    const error = new Error(`Request failed (${response.status}): ${response.statusText}`);
+    const error = new Error(result.message || `Request failed (${response.status})`);
     error.status = response.status;
     throw error;
   }
-  return response.json();
+
+  return result;
 }
 
 export const reportService = {
-  getMonthlyFeeCollection: () => request('/reports/monthly-fee-collection'),
-  getPendingFees: () => request('/reports/pending-fees'),
-  getCourseWiseStudents: () => request('/reports/course-wise-students'),
-  getAdmissions: () => request('/reports/admissions'),
+  getMonthlyFeeCollection: (token) =>
+    request('/reports/monthly-fee-collection', token),
+
+  getPendingFees: (token) =>
+    request('/reports/pending-fees', token),
+
+  getCourseWiseStudents: (token) =>
+    request('/reports/course-wise-students', token),
+
+  getAdmissions: (token) =>
+    request('/reports/admissions', token),
 };

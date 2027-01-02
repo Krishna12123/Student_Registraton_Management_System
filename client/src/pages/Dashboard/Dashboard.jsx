@@ -457,13 +457,13 @@ function Dashboard({ onLogout, adminEmail, token }) {
           ) : activeTab === 'registration' ? (
             <StudentRegistration />
           ) : activeTab === 'students' ? (
-            <Students />
+            <Students token={token} />
           ) : activeTab === 'fees' ? (
             <Fees />
           ) : activeTab === 'receipt' ? (
             <Receipts />
           ) : activeTab === 'reports' ? (
-            <Reports />
+            <Reports token={token} />
           ) : activeTab === 'settings' ? (
             <Settings adminEmail={adminEmail} onLogout={onLogout} />
           ) : (
@@ -488,13 +488,3 @@ function Dashboard({ onLogout, adminEmail, token }) {
 }
 
 export default Dashboard;
-
-
-
-
-
-
-
-
-
-

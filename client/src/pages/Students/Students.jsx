@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useStudents } from '../../hooks/students/useStudents.js';
-import { COURSES_MOCK } from '../../services/mockData.js';
+import { settingsService } from '../../services/settings/settingsService.js';
+import { studentService } from '../../services/students/studentService.js';
 import StudentStats from '../../components/students/StudentStats.jsx';
 import StudentSearch from '../../components/students/StudentSearch.jsx';
 import StudentFilters from '../../components/students/StudentFilters.jsx';
@@ -10,7 +11,28 @@ import StudentForm from '../../components/students/StudentForm.jsx';
 import DeleteConfirmation from '../../components/students/DeleteConfirmation.jsx';
 import '../../components/students/students.css';
 
-function Students() {
+function Students({ token }) {
+  const [courses, setCourses] = useState([]);
+  const [batches, setBatches] = useState([]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    Promise.all([settingsService.getCourses(), settingsService.getBatches()])
+      .then(([courseResult, batchResult]) => {
+        if (!isMounted) return;
+        const courseList = Array.isArray(courseResult?.data) ? courseResult.data : [];
+        const batchList = Array.isArray(batchResult?.data) ? batchResult.data : [];
+        setCourses(courseList.map((course) => ({ id: course._id, name: course.courseName })));
+        setBatches(batchList);
+      })
+      .catch((error) => console.error('Unable to load courses and batches:', error));
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const {
     filteredStudents,
     paginatedStudents,
@@ -32,14 +54,15 @@ function Students() {
     notification,
     setNotification,
     fetchStudents,
+    createStudent,
     updateStudent,
     deactivateStudent,
     deleteStudent,
-  } = useStudents();
+  } = useStudents(token);
 
-  const [viewMode, setViewMode] = useState('list'); // 'list' | 'profile' | 'edit'
+  const [viewMode, setViewMode] = useState('list');
   const [selectedStudent, setSelectedStudent] = useState(null);
-  const [confirmState, setConfirmState] = useState(null); // { student, mode: 'delete' | 'deactivate' }
+  const [confirmState, setConfirmState] = useState(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
 
   const handleView = (student) => {
@@ -52,22 +75,81 @@ function Students() {
     setViewMode('edit');
   };
 
-  const handleSave = async (studentId, values) => {
-    const result = await updateStudent(studentId, values);
-    if (result.ok) {
-      setViewMode('list');
-      setSelectedStudent(null);
-    }
+  const handleAdd = () => {
+    setSelectedStudent(null);
+    setViewMode('add');
   };
 
+  const handleSave = async (studentId, values) => {
+    const result = studentId
+      ? await updateStudent(studentId, values)
+      : await createStudent(values);
+
+    if (!result.ok) return;
+
+    if (!studentId) {
+      const createdStudent = result.data?.student;
+
+      if (createdStudent?._id) {
+        try {
+          const pdfBlob = await studentService.downloadAdmissionPDF(
+            createdStudent._id,
+            token
+          );
+
+          const pdfUrl = URL.createObjectURL(pdfBlob);
+          const link = document.createElement('a');
+          link.href = pdfUrl;
+          link.download = `${createdStudent.studentId || 'Student'}_Admission.pdf`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(pdfUrl), 1000);
+        } catch (pdfError) {
+          console.error('Admission PDF download failed:', pdfError);
+          window.alert('Student registered successfully, but PDF download failed. You can try downloading it again later.');
+        }
+      } else {
+        console.error('Registration response did not contain the student record.');
+      }
+    }
+
+    setViewMode('list');
+    setSelectedStudent(null);
+  };
+
+  const handleDownloadPDF = async (student) => {
+    try {
+      if (!student?._id) {
+        window.alert('Student record ID is missing.');
+        return;
+      }
+
+      const pdfBlob = await studentService.downloadAdmissionPDF(student._id, token);
+      const pdfUrl = URL.createObjectURL(pdfBlob);
+      const link = document.createElement('a');
+
+      link.href = pdfUrl;
+      link.download = `${student.studentId || 'Student'}_Admission.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(pdfUrl), 1000);
+    } catch (downloadError) {
+      console.error('Admission PDF download failed:', downloadError);
+      window.alert(downloadError.message || 'Unable to download admission PDF.');
+    }
+  };
   const handleConfirmAction = async (student, mode) => {
     setConfirmBusy(true);
     try {
       const result =
         mode === 'delete'
-          ? await deleteStudent(student.studentId)
-          : await deactivateStudent(student.studentId);
-      if (result.ok && viewMode !== 'list') {
+          ? await deleteStudent(student._id)
+          : await deactivateStudent(student._id);
+
+      if (result.ok) {
         setViewMode('list');
         setSelectedStudent(null);
       }
@@ -77,6 +159,11 @@ function Students() {
     }
   };
 
+  const handleCancelForm = () => {
+    setViewMode('list');
+    setSelectedStudent(null);
+  };
+
   return (
     <div className="sm-wrapper">
       <div className="sm-header">
@@ -84,10 +171,16 @@ function Students() {
           <h2 className="sm-title">Student Management</h2>
           <p className="sm-subtitle">Browse, review, and manage enrolled student records</p>
         </div>
+
         {viewMode === 'list' && (
-          <button type="button" className="sm-btn-outline" onClick={fetchStudents}>
-            Refresh List
-          </button>
+          <div className="sm-form-actions">
+            <button type="button" className="sm-btn-outline" onClick={fetchStudents}>
+              Refresh List
+            </button>
+            <button type="button" className="sm-btn-primary" onClick={handleAdd}>
+              + Add Student
+            </button>
+          </div>
         )}
       </div>
 
@@ -124,7 +217,7 @@ function Students() {
                 onCourseChange={setCourseFilter}
                 sortBy={sortBy}
                 onSortChange={setSortBy}
-                courses={COURSES_MOCK}
+                courses={courses}
               />
             </div>
 
@@ -140,6 +233,7 @@ function Students() {
               onPageChange={setCurrentPage}
               onView={handleView}
               onEdit={handleEdit}
+              onDownloadPDF={handleDownloadPDF}
               onDeactivate={(student) => setConfirmState({ student, mode: 'deactivate' })}
               onDelete={(student) => setConfirmState({ student, mode: 'delete' })}
             />
@@ -150,25 +244,20 @@ function Students() {
       {viewMode === 'profile' && (
         <StudentProfile
           student={selectedStudent}
-          onBack={() => {
-            setViewMode('list');
-            setSelectedStudent(null);
-          }}
+          onBack={handleCancelForm}
           onEdit={handleEdit}
           onDeactivate={(student) => setConfirmState({ student, mode: 'deactivate' })}
           onDelete={(student) => setConfirmState({ student, mode: 'delete' })}
         />
       )}
 
-      {viewMode === 'edit' && (
+      {(viewMode === 'edit' || viewMode === 'add') && (
         <StudentForm
           student={selectedStudent}
-          courses={COURSES_MOCK}
+          courses={courses}
+          batches={batches}
           onSave={handleSave}
-          onCancel={() => {
-            setViewMode('list');
-            setSelectedStudent(null);
-          }}
+          onCancel={handleCancelForm}
         />
       )}
 

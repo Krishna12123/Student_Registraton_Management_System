@@ -1,60 +1,91 @@
-import API_BASE_URL from '../api.js';
-
-/**
- * Student Management API Service
- *
- * NOTE: The current backend (`server/routes/index.js`) only exposes GET /api/health.
- * No student CRUD, deactivation, or admission history endpoints exist yet.
- * These functions follow the existing API_BASE_URL convention and fail explicitly
- * rather than returning fake backend success responses.
- */
+﻿import API_BASE_URL from '../api.js';
 
 export const BACKEND_LIMITATIONS = {
-  list: 'GET /api/students is not implemented in the backend.',
-  detail: 'GET /api/students/:id is not implemented in the backend.',
-  update: 'PUT /api/students/:id is not implemented in the backend.',
-  delete: 'DELETE /api/students/:id is not implemented in the backend.',
-  deactivate: 'PATCH /api/students/:id/status is not implemented in the backend.',
-  history: 'GET /api/students/:id/admission-history is not implemented in the backend.',
+  list: 'Student list endpoint is not available.',
+  detail: 'Student detail endpoint is not available.',
+  update: 'Student detail endpoint is not available.',
+  delete: 'Student delete endpoint is not available.',
+  deactivate: 'Student status endpoint is not available.',
+  history: 'Student admission history endpoint is not available.',
 };
 
-async function request(path, options = {}) {
-  const token = localStorage.getItem('ecs_admin_token');
+async function request(path, token, options = {}) {
+  const isFormData =
+    typeof FormData !== 'undefined' && options.body instanceof FormData;
+
+  const authToken = token || localStorage.getItem('ecs_admin_token');
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(!isFormData && options.body
+        ? { 'Content-Type': 'application/json' }
+        : {}),
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
       ...options.headers,
     },
   });
 
+  const result = await response.json().catch(() => ({}));
+
   if (!response.ok) {
-    const error = new Error(`Request failed (${response.status}): ${response.statusText}`);
+    const error = new Error(
+      result.message || `Request failed (${response.status}): ${response.statusText}`
+    );
     error.status = response.status;
     throw error;
   }
 
-  return response.json();
+  return result;
 }
 
 export const studentService = {
-  getAll: () => request('/students'),
-  getById: (id) => request(`/students/${encodeURIComponent(id)}`),
-  update: (id, payload) =>
-    request(`/students/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
+  getAll: (token) => request('/students', token),
+
+  create: (payload, token) =>
+    request('/students/register', token, {
+      method: 'POST',
+      body: payload instanceof FormData ? payload : JSON.stringify(payload),
     }),
-  deactivate: (id) =>
-    request(`/students/${encodeURIComponent(id)}/status`, {
+
+  downloadAdmissionPDF: async (id, token) => {
+    const authToken = token || localStorage.getItem('ecs_admin_token');
+
+    const response = await fetch(
+      `${API_BASE_URL}/students/${encodeURIComponent(id)}/admission-pdf`,
+      {
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+      }
+    );
+
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      throw new Error(result.message || 'Admission PDF download failed.');
+    }
+
+    return response.blob();
+  },
+
+  getById: (id, token) =>
+    request(`/students/${encodeURIComponent(id)}`, token),
+
+  update: (id, payload, token) =>
+    request(`/students/${encodeURIComponent(id)}`, token, {
+      method: 'PUT',
+      body: payload instanceof FormData ? payload : JSON.stringify(payload),
+    }),
+
+  deactivate: (id, token) =>
+    request(`/students/${encodeURIComponent(id)}/status`, token, {
       method: 'PATCH',
       body: JSON.stringify({ status: 'Inactive' }),
     }),
-  remove: (id) =>
-    request(`/students/${encodeURIComponent(id)}`, {
+
+  remove: (id, token) =>
+    request(`/students/${encodeURIComponent(id)}`, token, {
       method: 'DELETE',
     }),
-  getAdmissionHistory: (id) =>
-    request(`/students/${encodeURIComponent(id)}/admission-history`),
+
+  getAdmissionHistory: (id, token) =>
+    request(`/students/${encodeURIComponent(id)}/admission-history`, token),
 };

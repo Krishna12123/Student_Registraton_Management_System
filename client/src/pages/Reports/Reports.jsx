@@ -46,7 +46,7 @@ const COLUMNS = {
   ],
 };
 
-function Reports() {
+function Reports({ token }) {
   const [activeTab, setActiveTab] = useState('monthlyFees');
   const [courseFilter, setCourseFilter] = useState('All');
   const [dateFrom, setDateFrom] = useState('');
@@ -62,10 +62,10 @@ function Reports() {
     setError(null);
     try {
       let data;
-      if (activeTab === 'monthlyFees') data = await reportService.getMonthlyFeeCollection();
-      else if (activeTab === 'pendingFees') data = await reportService.getPendingFees();
-      else if (activeTab === 'courseStudents') data = await reportService.getCourseWiseStudents();
-      else data = await reportService.getAdmissions();
+      if (activeTab === 'monthlyFees') data = await reportService.getMonthlyFeeCollection(token);
+      else if (activeTab === 'pendingFees') data = await reportService.getPendingFees(token);
+      else if (activeTab === 'courseStudents') data = await reportService.getCourseWiseStudents(token);
+      else data = await reportService.getAdmissions(token);
 
       setRows(Array.isArray(data) ? data : data?.records || []);
     } catch (err) {
@@ -78,7 +78,7 @@ function Reports() {
     } finally {
       setLoading(false);
     }
-  }, [activeTab]);
+  }, [activeTab, token]);
 
   useEffect(() => {
     loadReport();

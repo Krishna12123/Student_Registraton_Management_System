@@ -19,6 +19,7 @@ function StudentTable({
   onPageChange,
   onView,
   onEdit,
+  onDownloadPDF,
   onDeactivate,
   onDelete,
 }) {
@@ -126,6 +127,19 @@ function StudentTable({
                       <button
                         type="button"
                         className="sm-icon-action"
+                        title="Download Admission PDF"
+                        aria-label={`Download admission PDF for ${student.fullName}`}
+                        onClick={() => onDownloadPDF(student)}
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                          <polyline points="7 10 12 15 17 10" />
+                          <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        className="sm-icon-action"
                         title="Edit Student"
                         aria-label={`Edit ${student.fullName}`}
                         onClick={() => onEdit(student)}
@@ -134,8 +148,7 @@ function StudentTable({
                           <path d="M12 20h9" />
                           <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
                         </svg>
-                      </button>
-                      {!isInactive && (
+                      </button>                      {!isInactive && (
                         <button
                           type="button"
                           className="sm-icon-action"
@@ -175,7 +188,7 @@ function StudentTable({
 
       <div className="sm-pagination">
         <span>
-          Showing {start}–{end} of {totalCount} students
+          Showing {start}â€“{end} of {totalCount} students
         </span>
         <div className="sm-page-btns">
           <button

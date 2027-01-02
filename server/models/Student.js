@@ -35,10 +35,43 @@ const studentSchema = new mongoose.Schema(
       type: String,
       enum: ['Male', 'Female', 'Other'],
     },
+    bloodGroup: {
+      type: String,
+      enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
+      default: '',
+    },
     address: {
       type: String,
       trim: true,
     },
+
+    guardianFullName: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    guardianRelationship: {
+      type: String,
+      enum: ['Father', 'Mother', 'Legal Guardian', 'Other', ''],
+      default: '',
+    },
+    guardianPhone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    guardianEmail: {
+      type: String,
+      lowercase: true,
+      trim: true,
+      default: '',
+    },
+    guardianOccupation: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+
     course: {
       type: String,
       required: true,
@@ -49,9 +82,25 @@ const studentSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    courseRef: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Course',
+      default: null,
+    },
+    batchRef: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Batch',
+      default: null,
+    },
+
     admissionDate: {
       type: Date,
       default: Date.now,
+    },
+    previousInstitute: {
+      type: String,
+      trim: true,
+      default: '',
     },
     profilePhoto: {
       type: String,

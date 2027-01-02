@@ -3,7 +3,7 @@ import { studentService } from '../../services/students/studentService.js';
 
 const PAGE_SIZE = 6;
 
-export function useStudents() {
+export function useStudents(token) {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -19,13 +19,13 @@ export function useStudents() {
   const showNotification = useCallback((type, message) => {
     setNotification({ type, message });
     setTimeout(() => setNotification(null), 4000);
-  }, []);
+  }, [token]);
 
   const fetchStudents = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await studentService.getAll();
+      const data = await studentService.getAll(token);
       const list = Array.isArray(data) ? data : data?.students || [];
       setStudents(list);
     } catch (err) {
@@ -38,7 +38,7 @@ export function useStudents() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     fetchStudents();
@@ -96,10 +96,25 @@ export function useStudents() {
     return filteredStudents.slice(start, start + PAGE_SIZE);
   }, [filteredStudents, currentPage]);
 
+  const createStudent = useCallback(
+    async (payload) => {
+      try {
+        const response = await studentService.create(payload, token);
+        showNotification('success', 'Student registered successfully.');
+        await fetchStudents();
+        return { ok: true, data: response };
+      } catch (err) {
+        const msg = err?.message || 'Failed to register student.';
+        showNotification('error', msg);
+        return { ok: false, error: msg };
+      }
+    },
+    [fetchStudents, showNotification, token]
+  );
   const updateStudent = useCallback(
     async (studentId, payload) => {
       try {
-        await studentService.update(studentId, payload);
+        await studentService.update(studentId, payload, token);
         showNotification('success', 'Student details updated successfully.');
         await fetchStudents();
         return { ok: true };
@@ -112,13 +127,13 @@ export function useStudents() {
         return { ok: false, error: msg };
       }
     },
-    [fetchStudents, showNotification]
+    [fetchStudents, showNotification, token]
   );
 
   const deactivateStudent = useCallback(
     async (studentId) => {
       try {
-        await studentService.deactivate(studentId);
+        await studentService.deactivate(studentId, token);
         showNotification('success', `Student ${studentId} has been deactivated.`);
         await fetchStudents();
         return { ok: true };
@@ -131,13 +146,13 @@ export function useStudents() {
         return { ok: false, error: msg };
       }
     },
-    [fetchStudents, showNotification]
+    [fetchStudents, showNotification, token]
   );
 
   const deleteStudent = useCallback(
     async (studentId) => {
       try {
-        await studentService.remove(studentId);
+        await studentService.remove(studentId, token);
         showNotification('success', `Student ${studentId} has been deleted.`);
         await fetchStudents();
         return { ok: true };
@@ -150,7 +165,7 @@ export function useStudents() {
         return { ok: false, error: msg };
       }
     },
-    [fetchStudents, showNotification]
+    [fetchStudents, showNotification, token]
   );
 
   return {
@@ -175,6 +190,7 @@ export function useStudents() {
     notification,
     setNotification,
     fetchStudents,
+    createStudent,
     updateStudent,
     deactivateStudent,
     deleteStudent,
