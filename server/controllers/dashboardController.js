@@ -3,6 +3,8 @@ const Fee = require('../models/Fee');
 
 // Get Dashboard Summary
 const getDashboardSummary = async (req, res) => {
+  console.log('ECS UPDATED DASHBOARD CONTROLLER HIT');
+
   try {
     const [
       totalStudents,
@@ -37,7 +39,9 @@ const getDashboardSummary = async (req, res) => {
         .limit(5)
         .select('studentId fullName course admissionDate'),
 
-      Fee.find().select('totalFee paidAmount pendingAmount payments status'),
+      Fee.find().select(
+        'totalFee paidAmount pendingAmount payments status'
+      ),
     ]);
 
     const now = new Date();
@@ -50,14 +54,21 @@ const getDashboardSummary = async (req, res) => {
     let totalPaymentRecords = 0;
 
     allFees.forEach((fee) => {
-      totalCollected += fee.paidAmount || 0;
-      totalPending += fee.pendingAmount || 0;
+      totalCollected += Number(fee.paidAmount || 0);
+      totalPending += Number(fee.pendingAmount || 0);
+
       if (Array.isArray(fee.payments)) {
         totalPaymentRecords += fee.payments.length;
-        fee.payments.forEach((p) => {
-          const d = new Date(p.paymentDate);
-          if (d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
-            monthlyRevenue += p.amount || 0;
+
+        fee.payments.forEach((payment) => {
+          const paymentDate = new Date(payment.paymentDate);
+
+          if (
+            !Number.isNaN(paymentDate.getTime()) &&
+            paymentDate.getMonth() === currentMonth &&
+            paymentDate.getFullYear() === currentYear
+          ) {
+            monthlyRevenue += Number(payment.amount || 0);
           }
         });
       }
@@ -70,13 +81,15 @@ const getDashboardSummary = async (req, res) => {
     };
 
     genderStats.forEach((item) => {
-      if (item._id === 'Male') genderCounts.male = item.count;
-      if (item._id === 'Female') genderCounts.female = item.count;
-      if (item._id === 'Other') genderCounts.other = item.count;
+      const gender = String(item._id || '').toLowerCase();
+
+      if (gender === 'male') genderCounts.male = item.count;
+      if (gender === 'female') genderCounts.female = item.count;
+      if (gender === 'other') genderCounts.other = item.count;
     });
 
     const studentsByGroup = courseStats.map((item) => ({
-      group: item._id,
+      group: item._id || 'Unassigned',
       count: item.count,
       percentage: totalStudents
         ? Number(((item.count / totalStudents) * 100).toFixed(1))
@@ -94,12 +107,14 @@ const getDashboardSummary = async (req, res) => {
           studentsByGroup,
           recentAdmissions,
         },
+
         feesOverview: {
           monthlyRevenue,
           totalCollected,
           totalPending,
           totalPaymentRecords,
         },
+
         unavailableModules: [
           'teachers',
           'attendance',
@@ -108,7 +123,7 @@ const getDashboardSummary = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Dashboard summary error:', error.message);
+    console.error('Dashboard summary error:', error);
 
     return res.status(500).json({
       success: false,
